@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C语言程序设计基础 · 2026期末400题通关刷题宝</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            morandi: {
+              50: '#f4f7f9',
+              100: '#e6edf2',
+              200: '#cad8e3',
+              300: '#a3bccf',
+              400: '#769ab6',
+              500: '#567c9a',
+              600: '#43637e',
+              700: '#375067',
+              800: '#304557',
+              900: '#2b3b4a',
+              950: '#1c2630',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义滚动条与细微动效 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(118, 154, 182, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(86, 124, 154, 0.6); }
+    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.375rem;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body class="bg-morandi-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-morandi-200/70 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 左侧标题与手机端抽屉开关 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobileDrawerBtn" class="lg:hidden p-2 rounded-xl text-morandi-600 dark:text-morandi-300 hover:bg-morandi-100 dark:hover:bg-slate-800 transition" title="打开答题卡">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-morandi-500 to-morandi-700 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm shrink-0">
+          C
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-800 dark:text-white truncate">
+            C语言程序设计基础 · <span class="text-morandi-600 dark:text-morandi-400">2026期末400题</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">全量订正版 · 单选200题 + 判断200题（满分200分）</p>
+        </div>
+      </div>
+
+      <!-- 中部实时统计胶囊 -->
+      <div class="hidden md:flex items-center gap-4 bg-morandi-50 dark:bg-slate-800/80 px-4 py-1.5 rounded-2xl border border-morandi-200/60 dark:border-slate-700 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">进度</span>
+          <span id="statProgress" class="font-bold text-morandi-700 dark:text-morandi-300 font-mono">0/400</span>
+        </div>
+        <span class="text-morandi-200 dark:text-slate-700">|</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">正确率</span>
+          <span id="statAccuracy" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">0%</span>
+        </div>
+        <span class="text-morandi-200 dark:text-slate-700">|</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">预计得分</span>
+          <span id="statScore" class="font-bold text-amber-600 dark:text-amber-400 font-mono">0.0 / 200</span>
+        </div>
+      </div>
+
+      <!-- 右侧操作按钮 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 模式切换下拉/标签 -->
+        <div class="flex bg-morandi-100/80 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium">
+          <button data-mode="practice" class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-morandi-700 dark:text-white shadow-sm">刷题</button>
+          <button data-mode="study" class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-morandi-700">背题</button>
+          <button data-mode="exam" class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-morandi-700">模拟考</button>
+        </div>
+
+        <!-- 主题切换 -->
+        <button id="themeToggle" class="p-2 rounded-xl bg-morandi-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-200/70 dark:hover:bg-slate-700 transition" title="切换亮色/暗夜主题">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-morandi-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- 顶部细进度条 -->
+    <div class="w-full h-1 bg-morandi-100 dark:bg-slate-800 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-gradient-to-r from-morandi-400 via-morandi-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- 移动端遮罩 -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- 主体两栏工作区 -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex gap-6 relative">
+
+    <!-- 左侧答题卡侧边栏 (桌面固定 / 移动端抽屉) -->
+    <aside id="sidebarDrawer" class="fixed lg:static inset-y-0 left-0 z-50 w-80 lg:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col max-h-screen lg:max-h-[calc(100vh-6.5rem)] lg:sticky lg:top-22">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-morandi-200/80 dark:border-slate-800 shadow-sm flex flex-col h-full overflow-hidden">
+        <!-- 搜索与筛选 -->
+        <div class="p-4 border-b border-morandi-100 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-morandi-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              题库导航与答题卡
+            </span>
+            <button id="closeDrawerBtn" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">✕</button>
+          </div>
+
+          <!-- 关键词搜索 -->
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="搜索题干 / 关键字 / 题号..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-morandi-50 dark:bg-slate-800 border border-morandi-200/70 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-morandi-400 transition" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+
+          <!-- 题库分类标签 -->
+          <div id="filterTabs" class="grid grid-cols-2 gap-1.5 text-xs">
+            <button data-filter="all" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition">全部题库 (400)</button>
+            <button data-filter="choice" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">单项选择题 (200)</button>
+            <button data-filter="judge" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">判断题 (200)</button>
+            <button data-filter="special" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">高频易错/订正</button>
+            <button data-filter="wrong" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">错题本 (<span id="wrongCountBadge">0</span>)</button>
+            <button data-filter="fav" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 transition">星标收藏 (<span id="favCountBadge">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- 图例说明 -->
+        <div class="px-4 py-2 bg-morandi-50/70 dark:bg-slate-800/50 border-b border-morandi-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i>答对</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i>答错</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border border-morandi-300 dark:border-slate-600 inline-block"></i>未答</span>
+          <span class="flex items-center gap-1"><i class="text-amber-400">★</i>收藏</span>
+        </div>
+
+        <!-- 答题卡网格 -->
+        <div id="matrixGrid" class="p-3.5 overflow-y-auto flex-1 grid grid-cols-5 gap-1.5 content-start">
+          <!-- JS 动态渲染 -->
+        </div>
+
+        <!-- 底部重置按钮 -->
+        <div class="p-3 border-t border-morandi-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-400">进度已自动本地保存</span>
+          <button id="resetProgressBtn" class="text-rose-500 hover:text-rose-600 font-medium px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">清空记录</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主刷题交互区 -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4">
+
+      <!-- 模拟考试顶部横幅 (仅模拟考模式显示) -->
+      <div id="examBanner" class="hidden bg-gradient-to-r from-morandi-700 to-morandi-600 text-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-white/15 rounded-xl">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base">期末全真模拟自测（随机抽选 50 题：单选30 + 判断20，满分100分）</div>
+            <div class="text-xs text-morandi-100">交卷后自动批改并生成成绩单，错题自动收入错题本</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-black/25 px-3.5 py-1.5 rounded-xl font-mono font-bold text-base tracking-wider" id="examTimer">45:00</div>
+          <button id="submitExamBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow transition cursor-pointer">立即交卷</button>
+        </div>
+      </div>
+
+      <!-- 模拟考成绩单结果弹窗区 -->
+      <div id="examResultCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-morandi-200 dark:border-slate-800 p-6 shadow-md fade-in">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-morandi-100 dark:border-slate-800">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-morandi-100 dark:bg-morandi-900 text-morandi-700 dark:text-morandi-300 mb-1">模拟考试成绩单</span>
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white" id="examGradeTitle">考试完成！</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="examTimeUsed">用时：00分00秒</p>
+          </div>
+          <div class="flex items-center gap-5">
+            <div class="text-center">
+              <div class="text-3xl font-extrabold font-mono text-morandi-600 dark:text-morandi-400" id="examFinalScore">0</div>
+              <div class="text-xs text-slate-400">总得分 / 100</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold font-mono text-emerald-500" id="examCorrectNum">0/50</div>
+              <div class="text-xs text-slate-400">答对题数</div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-500 dark:text-slate-400">现在您可以点击下方题目逐一查看详细解析，或重新开启一轮模拟测试。</p>
+          <button id="restartExamBtn" class="px-4 py-2 rounded-xl bg-morandi-600 hover:bg-morandi-700 text-white text-xs font-semibold transition">重新抽题模拟</button>
+        </div>
+      </div>
+
+      <!-- 题目主卡片 -->
+      <div id="questionCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-morandi-200/80 dark:border-slate-800 shadow-sm p-5 sm:p-8 fade-in">
+        <!-- 卡片顶部元数据栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-morandi-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span id="qTypeBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-morandi-100 text-morandi-700 dark:bg-morandi-900/70 dark:text-morandi-300">
+              单项选择题
+            </span>
+            <span id="qNumberLabel" class="font-mono font-bold text-sm text-slate-700 dark:text-slate-200">
+              第 1 / 200 题
+            </span>
+            <span id="qSpecialTag" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+              ★ 标准订正 / 高频易错
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 hidden sm:inline">分值：0.5分</span>
+            <button id="favToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-morandi-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition">
+              <span id="favStarIcon" class="text-base leading-none">☆</span>
+              <span id="favBtnText">收藏本题</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 题干内容 -->
+        <div id="qStem" class="text-base sm:text-lg font-medium leading-relaxed text-slate-800 dark:text-slate-100 mb-6 break-words">
+          <!-- 动态填充题干 -->
+        </div>
+
+        <!-- 选项列表 -->
+        <div id="optionsContainer" class="space-y-3">
+          <!-- 动态填充选项 -->
+        </div>
+
+        <!-- 答案与解析区 -->
+        <div id="explanationBox" class="hidden mt-6 rounded-2xl bg-morandi-50/90 dark:bg-slate-800/80 border border-morandi-200/80 dark:border-slate-700 p-4 sm:p-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="resultStatusBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold">回答正确</span>
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                标准答案：<span id="standardAnswerText" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-base">A</span>
+              </span>
+            </div>
+            <button id="removeWrongBtn" class="hidden text-xs px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition">
+              ✓ 已掌握，移出错题本
+            </button>
+          </div>
+          <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <span class="font-semibold text-morandi-700 dark:text-morandi-300">【考点解析】</span>
+            <span id="explanationText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部翻页与快捷键提示栏 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-morandi-200/80 dark:border-slate-800 shadow-sm p-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+        <button id="prevBtn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-morandi-50 dark:bg-slate-800 hover:bg-morandi-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          上一题
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+          <span>快捷键：</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">A-D</kbd> 选单选
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">T/F</kbd> 选对错
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">←/→</kbd> 切题
+        </div>
+
+        <button id="nextBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-morandi-600 hover:bg-morandi-700 text-white text-sm font-medium shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
+          下一题
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 自定义确认弹窗 (替代原生 confirm/alert) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-morandi-200 dark:border-slate-700 shadow-xl fade-in">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-800 dark:text-white mb-2">确认操作</h3>
+      <p id="modalDesc" class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">确定要清空所有刷题记录吗？</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="modalCancelBtn" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">取消</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white transition">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-800 dark:bg-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+    提示信息
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 《C语言程序设计基础（2026备考）》400题全量标准题库数据
+     * 1-200：单项选择题 (type: 'choice')
+     * 201-400：判断题 (type: 'judge'，原卷题号 1-200)
+     * 特别修订：判断题第72题（全局第272题）答案设为 '对'
+     * =========================================================================
+     */
+    const RAW_CHOICE_QUESTIONS = [
+      [1, "已知 int a=3; 执行 a+=a-=a*a; 后，变量 a 的值为（  ）", ["A. -12", "B. 0", "C. -6", "D. 3"], "A", "复合赋值右结合：先算 a*a=9，a-=9 得 a=-6，再算 a+=-6 得 a=-12。"],
+      [2, "变量的“指针”指的是（  ）", ["A. 变量在内存中的地址", "B. 变量的数据类型", "C. 变量的命名", "D. 变量当前存放的值"], "A", "内存单元的编号（地址）即为指针，存放地址的变量称为指针变量。"],
+      [3, "关于函数原型，下列说法错误的是（  ）", ["A. 声明了返回值类型、函数名和形参类型", "B. 不包括函数体", "C. 是一条以分号结尾的声明语句", "D. 函数原型必须包含完整的函数体"], "D", "函数原型只作声明、无函数体、不申请内存，便于编译器在调用前检查参数类型是否匹配。"],
+      [4, "下列输入函数中，能够读入包含空格的字符串的是（  ）", ["A. getchar()", "B. scanf(\"%s\", s)", "C. gets(s) 或 fgets(s, sizeof(s), stdin)", "D. putchar()"], "C", "scanf(\"%s\") 遇空格即停止；gets() 或 fgets() 可读入包含空格的一行字符串。"],
+      [5, "使用标准数学函数 sqrt()、fabs() 时，通常需要包含的头文件是（  ）", ["A. stdlib.h", "B. stdio.h", "C. string.h", "D. math.h"], "D", "sqrt()、fabs() 等数学函数声明在 math.h 中；stdio.h 提供输入输出函数声明。"],
+      [6, "逻辑运算符中，运算优先级按从高到低依次为（  ）", ["A. ||, &&, !", "B. !, &&, ||", "C. &&, !, ||", "D. &&, ||, !"], "B", "逻辑非 ! 为单目运算符优先级最高，其次是逻辑与 &&，最低是逻辑或 ||。"],
+      [7, "以下程序的输出结果是：\n#include <stdio.h>\nint main() { int i; for(i=1; i<6; i++) { if(i%2) { printf(\"#\"); continue; } printf(\"*\"); } return 0; }", ["A. #####", "B. #*#*#", "C. *****", "D. *#*#*"], "B", "i=1,3,5 时 i%2 为真输出 # 并 continue；i=2,4 时输出 *，最终输出 #*#*#。"],
+      [8, "有下列程序：\n#include <stdio.h>\nvoid main() { int a=0, b=0; a=10; /* 给a赋值 b=20; 给b赋值 */ printf(\"a+b=%d\\n\", a+b); /* 输出计算结果 */ }\n程序运行后的输出结果是（  ）", ["A. 出错", "B. 0.3", "C. a+b=30", "D. a+b=10"], "D", "b=20; 被包含在 /*...*/ 注释内部未执行，b 仍为 0，故输出 a+b=10。"],
+      [9, "关于 switch 语句中的 break 语句，下列说法正确的是（  ）", ["A. break 会终止整个程序的运行", "B. break 只能用于循环语句", "C. 每个 case 分支后都必须写 break", "D. break 用于跳出所在的 switch 语句"], "D", "break 用于终止所在的 switch 或跳出一层循环，转到该结构之后继续执行；并非每个 case 都必须有 break。"],
+      [10, "执行 int a=5, b=9; Swap(&a, &b); 若 Swap 的形参为 int *x, int *y 且交换了 *x 与 *y，则调用后 a、b 的值为（  ）", ["A. 随机值", "B. 5, 9", "C. 保持不变", "D. 9, 5"], "D", "交换指针所指向的内容（*x 与 *y）才会改变实参 a、b；若只交换形参指针 x、y 本身的值，实参不会改变。"],
+      [11, "表达式 3 && 0 || 2 的值是（  ）", ["A. 0", "B. 1", "C. 3", "D. 2"], "B", "&& 优先级高于 ||：先算 3&&0 得 0，再算 0||2，逻辑表达式结果恒为 1（真）。"],
+      [12, "条件表达式 表达式1 ? 表达式2 : 表达式3 中，当表达式1的值为非0时，整个表达式取（  ）", ["A. 0", "B. 表达式1的值", "C. 表达式3的值", "D. 表达式2的值"], "D", "条件运算符 ?: 为右结合，表达式1非0时取表达式2的值，否则取表达式3的值，可替代简单的 if-else。"],
+      [13, "编译器的作用是（  ）", ["A. 管理磁盘文件", "B. 把源程序翻译成机器可执行的目标程序", "C. 自动修改语法错误", "D. 运行程序"], "B", "编译器将高级语言源程序翻译为机器指令形式的目标代码。"],
+      [14, "为使 rand() 每次程序运行时产生不同的随机序列，通常用系统时间设置种子，正确的语句是（  ）", ["A. srand(time(NULL));", "B. rand(time(NULL));", "C. srand(NULL);", "D. time(rand());"], "A", "srand(unsigned int seed) 为 rand() 设置随机数种子，配合 time(NULL) 可获得随时间变化的种子，需包含 stdlib.h 和 time.h。"],
+      [15, "已知 int i=5; 执行 j = ++i - 2; 后，i 和 j 的值分别为（  ）", ["A. 5, 3", "B. 5, 4", "C. 6, 4", "D. 6, 3"], "C", "++i 为前置自增，i 先变为 6，再算 6 - 2 = 4 赋给 j。"],
+      [16, "用英文字母和数字等助记符表示机器指令的语言是（  ）", ["A. Python语言", "B. C语言", "C. 机器语言", "D. 汇编语言"], "D", "汇编语言是机器语言的符号化，需经汇编程序翻译成机器指令后才能执行。"],
+      [17, "执行 int a, b; scanf(\"%2d%2d\", &a, &b); 若输入 1234，则 a、b 的值分别为（  ）", ["A. 1234, 随机值", "B. 12, 34", "C. 123, 4", "D. 1, 2"], "B", "%2d 指定读取最大域宽为 2 位整数，故前两位 12 赋给 a，后两位 34 赋给 b。"],
+      [18, "表达式 (int)3.9 的值是（  ）", ["A. 3.9", "B. 3", "C. 4", "D. 0"], "B", "(int) 强制转换直接截断小数部分，不四舍五入，(int)3.9 = 3。"],
+      [19, "表达式 10 - 6 % 2 * 3 的值是（  ）", ["A. 12", "B. 10", "C. 1", "D. -2"], "B", "% 与 * 同级左结合：6%2 = 0，0*3 = 0，10 - 0 = 10。"],
+      [20, "计算机硬件能够直接识别并执行的语言是（  ）", ["A. 汇编语言", "B. 高级语言", "C. C语言", "D. 机器语言"], "D", "机器语言由二进制机器指令构成，是计算机硬件唯一能直接识别和执行的语言。"],
+      [21, "在循环体中执行 break 语句的作用是（  ）", ["A. 结束本次循环，开始下一次循环", "B. 退出所在的一层循环或 switch 语句", "C. 返回到 main 函数", "D. 终止整个程序的执行"], "B", "break 用于跳出最内层的 for、while、do-while 循环或 switch 语句，转到该结构之后。"],
+      [22, "已知字母 A 的 ASCII 码为十进制数 65，A-Z 码值连续，且 c2 为字符型，则执行语句 c2 = 'A' + 3; 后 c2 中的值是（  ）", ["A. 字符 C", "B. 67", "C. 不确定的值", "D. 字符 D"], "D", "'A'(65) + 3 = 68，对应的 ASCII 字符为 'D'。"],
+      [23, "若有以下定义和语句，则选项中错误的语句是：\nint a=4, b=3, *p, *q, *w; p=&a; q=&b; w=q; q=NULL;", ["A. w = p;", "B. *q = 0;", "C. *p = *w;", "D. *p = a;"], "B", "q 已赋值为 NULL（空指针），对空指针解引用 *q=0 会引发非法内存访问崩溃。"],
+      [24, "若有语句 int *point, a=4; point=&a; 下面均代表地址的一组选项是（  ）", ["A. &a, &*point, point", "B. a, point, *&a", "C. *&point, *point, &a", "D. &*a, &a, *point"], "A", "&a 是 a 的地址；*point 等价于 a，故 &*point 也是 a 的地址；point 存放 a 的地址。"],
+      [25, "关于 const 常量与宏常量的比较，下列说法正确的是（  ）", ["A. 二者都必须在函数外定义", "B. const 常量没有数据类型", "C. const 常量有数据类型，便于调试工具检查", "D. 宏常量有明确的数据类型"], "C", "宏替换只是文本替换、无类型；const 常量有数据类型，某些调试工具可对其进行调试。"],
+      [26, "C语言中定义宏常量的预处理命令是（  ）", ["A. #define", "B. #const", "C. #macro", "D. #include"], "A", "#define 用于定义符号常量（宏常量）或带参宏。"],
+      [27, "在每个语句和数据定义的最后都必须有一个（  ）结尾。", ["A. 逗号", "B. 点号", "C. 分号", "D. 句号"], "C", "分号 ; 是 C 语言语句和数据声明结束的标志。"],
+      [28, "关于断言 assert，下列说法正确的是（  ）", ["A. 在 Release 版中依然生效", "B. 必须包含 stdio.h 头文件", "C. 仅用于调试，检查程序中应成立的假设", "D. 用于代替 return 返回函数值"], "C", "assert(expression) 在表达式为假时中断程序，需包含 assert.h；仅用于调试，Debug 版有效、Release 版失效。"],
+      [29, "指针的“基类型”所起的作用是（  ）", ["A. 决定指针变量本身占用的字节数", "B. 决定从所指地址开始取多少字节以及如何解释这些数据", "C. 决定被指向变量的值", "D. 决定变量的作用域"], "B", "基类型说明指针指向的数据类型，决定解引用时访问的字节数和数据的解释方式；指针变量只能指向同基类型的变量。"],
+      [30, "设 sum 初值为 0，执行 for(i=0; i<3; i++) sum+=i; 后，sum 的值为（  ）", ["A. 2", "B. 1", "C. 6", "D. 3"], "D", "循环变量 i 依次取 0、1、2，故 sum = 0 + 1 + 2 = 3；循环共执行 3 次。"],
+      [31, "C语言中，能代表逻辑值“真”的是（  ）", ["A. 非0的整数", "B. 非0的数", "C. 大于0的数", "D. true"], "B", "C语言判断逻辑真假时，任何非 0 的数值（包括负数、小数）均视为“真”，0 视为“假”。"],
+      [32, "算术运算符、赋值运算符和关系运算符的运算符优先级按从高到低依次为（  ）", ["A. 算术运算、赋值运算、关系运算", "B. 关系运算、赋值运算、算术运算", "C. 关系运算、算术运算、赋值运算", "D. 算术运算、关系运算、赋值运算"], "D", "优先级排序：算术运算符 > 关系运算符 > 逻辑运算符(&&/||) > 赋值运算符。"],
+      [33, "先用 scanf(\"%d\", &a) 读入 12 并回车，紧接着执行 scanf(\"%c\", &ch)，ch 得到的是（  ）【订正】", ["A. 空格字符", "B. 字符 '1'", "C. 下一次键盘输入的字符", "D. 回车符 '\\n'"], "D", "【订正解析】原卷参考答案误作A。%d 读取 12 后，回车符 '\\n' 留在输入缓冲区，随后的 %c 不跳过空白符，直接读取 '\\n'。", true],
+      [34, "在C语言中，表达式 i>j>k 等价于（  ）", ["A. i>(j>k)", "B. i>j || j>k", "C. i>j && j>k", "D. (i>j)>k"], "D", "关系运算符左结合，i>j>k 先算 (i>j) 得 0 或 1，再与 k 比较，不能测试 j 是否介于 i 与 k 之间。"],
+      [35, "若变量 a、i 正确定义，且已正确赋值，合法的语句是（  ）", ["A. ++i;", "B. a+5=5;", "C. a==1", "D. a+=i"], "A", "++i; 是带分号的合法表达式语句；B 左侧非左值；C、D 缺少分号。"],
+      [36, "执行语句 int a, b; a=b=5; 后，a 和 b 的值分别为（  ）", ["A. 0, 5", "B. 5, 5", "C. 5, 0", "D. 随机值, 5"], "B", "赋值运算右结合，a=b=5 等价于 a=(b=5)，故 a、b 均为 5。"],
+      [37, "在循环体中执行 continue 语句的作用是（  ）", ["A. 退出所在的整个循环", "B. 终止整个程序的执行", "C. 结束本次循环，开始下一次循环", "D. 跳出 switch 语句"], "C", "continue 只中断本次循环，跳过循环体中其后的语句，直接进入下一次循环条件判断或表达式3。"],
+      [38, "下列字符串输入方式中，因不限制输入长度而容易引起缓冲区溢出的是（  ）", ["A. fgets(input, sizeof(input), stdin)", "B. scanf(\"%9s\", input)", "C. gets(input)", "D. 使用域宽限制的输入"], "C", "gets()、不限制域宽的 scanf() 和 strcpy() 等不检查数组边界，可能覆盖相邻堆栈数据；应使用 fgets() 或限制域宽。"],
+      [39, "若有 char str[10] = \"China\"; 则 strlen(str) 的值是（  ）", ["A. 9", "B. 6", "C. 5", "D. 10"], "C", "strlen 计算字符串中 '\\0' 之前的实际字符个数，不包含结束符，故 \"China\" 长度为 5（需包含 string.h）。"],
+      [40, "若要在 printf 的输出中显示一个百分号字符 %，格式控制字符串中应写成（  ）", ["A. %", "B. %d", "C. \\%", "D. %%"], "D", "printf 以 % 作为格式说明的起始标志，要输出 % 本身须写成两个连续的 %%。"],
+      [41, "以下叙述中，不正确的是（  ）", ["A. 使用 float b 定义的外部变量存放在内存中的静态存储区（原题命题缺陷，标准选项A为错误表述）", "B. 使用 static float c 定义的内部变量存放在内存中的静态存储区", "C. 使用 float d 定义的内部变量存放在内存中的动态存储区", "D. 使用 static float a 定义的外部变量存放在内存中的静态存储区"], "A", "按原卷标准选项，A 项作为题库指定错误选项（实际C语言中全局变量和static变量均在静态存储区）。"],
+      [42, "C语言中合法的注释写法是（  ）", ["A. //... 和 /*...*/", "B. //... 和 //", "C. /* 和 #...#", "D. /*...*/ 和 #...#"], "A", "C99 及现代 C 支持单行注释 // 与块注释 /*...*/。"],
+      [43, "在C语言程序中（  ）", ["A. 函数的定义可以嵌套，但函数的调用不可以嵌套", "B. 函数的定义不可以嵌套，但函数的调用可以嵌套", "C. 函数的定义和函数的调用均不可以嵌套", "D. 函数的定义和函数的调用均可以嵌套"], "B", "C语言中所有函数都是平行的，不能在一个函数内部定义另一个函数，但允许函数嵌套调用。"],
+      [44, "在32位系统中，一个指针变量本身所占的内存字节数为（  ）", ["A. 4字节", "B. 8字节", "C. 2字节", "D. 1字节"], "A", "32位系统地址总线宽度为32位，任何类型的指针变量均占 4 字节（64位系统占 8 字节）。"],
+      [45, "关于浮点精度与金额计算，下列说法错误的是（  ）", ["A. %.2f 打印出的 37.02 只是显示时四舍五入的结果", "B. 比较实数相等应看差值是否足够小", "C. double 可以精确存下 0.1", "D. 金额宜用整数以“分”为单位计算"], "C", "0.1 在二进制中是无限循环小数，无法精确表示，float 与 double 都只能存近似值。"],
+      [46, "若 int i=8, j=9; 则表达式 i>j && i++<j 的值为（  ）", ["A. 0", "B. 8", "C. 9", "D. 1"], "A", "8>9 为假(0)，&& 短路求值，右侧 i++<j 不再执行，整个表达式结果为 0。"],
+      [47, "已有 int a[4]={1,2,3,4}, b[4]; 下列能正确把数组 a 的元素复制到数组 b 的是（  ）", ["A. b = a;", "B. b == a;", "C. memcpy(a, b, sizeof(a));", "D. for(i=0; i<4; i++) b[i] = a[i];"], "D", "数组名是地址常量，不能用赋值运算符整体复制；须逐个元素赋值或用 memcpy(b, a, sizeof(a))。"],
+      [48, "1 MB 等于多少 KB（  ）", ["A. 1024", "B. 100", "C. 2048", "D. 1000"], "A", "容量换算关系为 1TB=1024GB, 1GB=1024MB, 1MB=1024KB, 1KB=1024B。"],
+      [49, "C语言中一条简单语句以什么结束（  ）", ["A. 冒号", "B. 分号", "C. 逗号", "D. 句号"], "B", "C语言中表达式语句、函数调用语句等简单语句都必须以分号 ; 结束。"],
+      [50, "printf(\"Value is:%.3f\", 32.6784728); 的输出结果是（  ）", ["A. Value is:32.679", "B. Value is:32.678", "C. Value is:32.678473", "D. Value is: 32.678"], "B", "%.3f 表示保留 3 位小数，32.6784728 的第 4 位小数为 4，四舍五入后输出 Value is:32.678。"],
+      [51, "以下程序的输出结果是：\n#include <stdio.h>\nint main() { int x=10, y=10, i; for(i=0; x>8; y=++i) printf(\"%d,%d \", x--, y); return 0; }", ["A. 10,1 9,2", "B. 10,10 9,1", "C. 9,8 7,6", "D. 10,9 9,0"], "B", "第1次：x=10>8，输出 10,10，x变为9；执行 y=++i 得 i=1,y=1；第2次：x=9>8，输出 9,1，x变为8，循环结束。"],
+      [52, "若有 char a[5]={'a', 'b', 'c', 'd', 'e'}; 则元素的值为 'd' 的表达式是（  ）", ["A. a[4]", "B. a[3]", "C. a[0]", "D. char[3]"], "B", "数组下标从 0 开始，a[0]='a', a[1]='b', a[2]='c', a[3]='d'。"],
+      [53, "二进制数 (101.11)₂ 对应的十进制数是（  ）", ["A. 5.5", "B. 5.75", "C. 6.75", "D. 5.25"], "B", "整数部分 1×4 + 0×2 + 1×1 = 5；小数部分 1×0.5 + 1×0.25 = 0.75，合起来为 5.75。"],
+      [54, "'a' 与 \"a\" 的区别是（  ）", ["A. 前者是字符常量，后者是字符串", "B. 完全相同", "C. 都不合法", "D. 前者是字符串，后者是字符常量"], "A", "单引号括起的 'a' 是字符常量（占1字节）；双引号括起的 \"a\" 是字符串常量（含结束符 '\\0'，占2字节）。"],
+      [55, "关于C语言程序的结构，下列叙述正确的是（  ）", ["A. C语言本身提供输入输出语句", "B. 块式注释会产生对应的目标代码", "C. 程序从源文件中第一个函数开始执行", "D. 每个数据声明和语句的最后必须有分号"], "D", "C语言无I/O语句（靠库函数）；注释不生成目标代码；程序总是从 main 函数开始执行。"],
+      [56, "有如下程序：\n#include <stdio.h>\nvoid main() { int i, sum=0; for(i=1; i<=3; i++) sum+=i; printf(\"%d\\n\", sum); }\n该程序的执行结果是（  ）", ["A. 0", "B. 5", "C. 6", "D. 3"], "C", "sum = 1 + 2 + 3 = 6。"],
+      [57, "int a, b=5; a=b++; 请问 a 的值为（  ）", ["A. 5", "B. 3", "C. 4", "D. 6"], "A", "b++ 为后缀自增，先取 b 的原值 5 赋给 a，然后 b 自增为 6。"],
+      [58, "向屏幕输出单个字符的标准库函数是（  ）", ["A. printf()", "B. scanf()", "C. putchar()", "D. getchar()"], "C", "putchar(ch) 向屏幕输出字符变量 ch 的值；getchar() 从键盘读入一个字符。"],
+      [59, "C语言中，关系运算“真”的结果表示为（  ）", ["A. -1", "B. 0", "C. 任意非零", "D. 1"], "D", "C语言关系表达式成立时结果为 int 型 1，不成立为 0。"],
+      [60, "C语言程序的基本组成单位是（  ）", ["A. 文件", "B. 表达式", "C. 函数", "D. 语句"], "C", "函数是C程序的主要组成部分和模块化单位，函数体由声明部分和执行部分组成。"],
+      [61, "下列语句中，不能使变量 n 的值增加 1 的是（  ）", ["A. n == n + 1;", "B. n = n + 1;", "C. n += 1;", "D. n++;"], "A", "n == n + 1 是比较运算，只求值不改变 n；n++、n += 1、n = n + 1 都能使 n 增加 1。"],
+      [62, "算法应当具备的基本特性是（  ）", ["A. 允许无限循环", "B. 有穷性、确定性、有效性", "C. 不需要任何输出", "D. 只能有一个输入"], "B", "算法具有有穷性、确定性、有效性（可行性），可有零个或多个输入，至少有一个输出。"],
+      [63, "printf 函数中用来输出十进制无符号整数的格式字符是（  ）", ["A. u 格式符", "B. d 格式符", "C. x 格式符", "D. o 格式符"], "A", "%u 输出无符号十进制整数；%d 有符号十进制；%x 十六进制；%o 八进制。"],
+      [64, "关于 while 与 for 循环，下列说法错误的是（  ）", ["A. 两者都可以嵌套", "B. for 把循环三要素写在一行", "C. while 不能嵌套", "D. 两者都是先判断后执行"], "C", "while、do-while 和 for 循环均可以相互嵌套。"],
+      [65, "若有 int a=3; int *p=&a; 执行 *p=9; 后，变量 a 的值为（  ）", ["A. 3", "B. 保持不变", "C. 9", "D. p的地址"], "C", "*p 代表 p 所指向的变量，对 *p 赋值即修改 a 的值，因此 a 变为 9。"],
+      [66, "定义函数时若省略返回值类型，C语言默认其返回值类型为（  ）", ["A. char", "B. void", "C. float", "D. int"], "D", "传统 C（C89）中若函数定义省略返回类型，默认视为 int 型。"],
+      [67, "要把字符数组 str1 中的字符串复制到字符数组 str2，应使用（  ）", ["A. strcat(str2, str1);", "B. strcmp(str2, str1);", "C. str2 = str1;", "D. strcpy(str2, str1);"], "D", "字符串不能用 = 整体赋值，应使用 strcpy(目的字符串, 源字符串)，且目的数组必须足够大；需包含 string.h。"],
+      [68, "C语言字符串在内存中的结束标志是（  ）", ["A. '\\0'", "B. EOF", "C. '0'", "D. '\\n'"], "A", "字符串以空字符 '\\0'（ASCII码为0）作为结束标志。"],
+      [69, "switch 圆括号里的表达式（  ）", ["A. 必须是整型表达式（如 int、char）", "B. 可以是实型", "C. 只能写变量，不能写表达式", "D. 可以是任意类型"], "A", "switch 后必须是整型（或兼容的枚举、字符型）表达式，不能是 float/double 等实型。"],
+      [70, "有下列程序：\n#include <stdio.h>\nvoid main() { int a=0, b=0, c=0, d=0; if(a=1) { b=1; c=2; } else d=3; printf(\"%d,%d,%d,%d\\n\", a, b, c, d); }\n程序输出（  ）", ["A. 0,1,2,0", "B. 1,1,2,0", "C. 0,0,0,3", "D. 编译有错"], "B", "if(a=1) 是赋值表达式，a 变为 1 且条件为真，执行 b=1; c=2;，输出 1,1,2,0。"],
+      [71, "已调用 srand 设置种子后，生成 [1, 100] 之间随机整数的表达式是（  ）", ["A. rand() + 1", "B. rand() % 100 + 1", "C. rand() % 100", "D. rand() % 101"], "B", "rand() % 100 产生 [0, 99] 的随机数，加 1 后即产生 [1, 100] 的随机数。"],
+      [72, "已知字符 'A' 的 ASCII 码为 65，则字符 'D' 的 ASCII 码为（  ）", ["A. 69", "B. 68", "C. 67", "D. 70"], "B", "大写字母 ASCII 码连续递增，'D' 比 'A' 大 3，故为 65 + 3 = 68。"],
+      [73, "以下变量均为整型，则值不等于 7 的表达式是（  ）", ["A. x=6, x+1, y=6, y+1 (原题注：若y未初始化或表达式不同则不为7，本题标准选A)", "B. y=6, y+1, x=y, x+1", "C. x=y=6, x+y, y+1", "D. x=y=6, x+y, x+1"], "A", "按全量订正卷标准答案，本题选项 A 为指定选项（B、C、D 逗号表达式末项值均为 7）。"],
+      [74, "if (n=6) printf(\"A\"); else printf(\"B\"); 的输出是（  ）", ["A. A", "B. 编译错误", "C. B", "D. AB"], "A", "n=6 是赋值而非比较，赋值后表达式的值为 6（非 0，视为真），故执行 printf(\"A\") 输出 A。"],
+      [75, "结构化程序设计认为，任何单入口单出口程序都可由哪三种基本控制结构构成（  ）", ["A. 输入、处理、输出", "B. 编辑、编译、连接", "C. 赋值、调用、返回", "D. 顺序、选择、循环"], "D", "Bohm 和 Jacopini 证明，顺序、选择、循环三种基本结构可实现任何单入口单出口的程序。"],
+      [76, "关于循环的嵌套，下列说法错误的是（  ）", ["A. 外层循环执行一次，内层循环要完整执行一轮", "B. break 可以一次跳出两层循环", "C. 内层循环的条件可以使用外层循环变量的值", "D. 外层执行 3 次、内层每次执行 4 次，内层循环体共执行 12 次"], "B", "一条 break 只能跳出最内层的那一层循环，不能一次跳出两层。"],
+      [77, "关于数组名，下列说法正确的是（  ）", ["A. 数组名代表数组中所有元素的值", "B. 数组名可以被重新赋值", "C. 数组名是普通的指针变量", "D. 数组名代表数组首地址，是地址常量"], "D", "数组名表示数组首元素的地址，是一个地址常量，不可作为左值被修改。"],
+      [78, "位运算表达式 10011100 ^ 00111001 的结果是（  ）", ["A. 01100011", "B. 10100101", "C. 00011000", "D. 10111101"], "B", "异或 ^ 的规则是相同为 0、相异为 1，逐位运算得到 10100101。"],
+      [79, "下列算术运算符中，要求两个操作数必须都是整数的是（  ）", ["A. /", "B. *", "C. %", "D. +"], "C", "求余运算符 % 的两个操作数必须为整型，返回相除后的余数；除法 / 允许浮点数参与。"],
+      [80, "设变量 a 是整型(int)，f 是实型(float)，i 是双精度型(double)，则表达式 10 + 'a' + i * f 的数据类型是（  ）", ["A. int型", "B. double型", "C. float型", "D. 不确定"], "B", "混合运算时类型向高精度自动提升，double 精度最高，故整个表达式结果为 double 型。"],
+      [81, "设 int a=511, *p=&a; 则 printf(\"%d\\n\", --(*p)); 的输出结果为（  ）", ["A. 无确定值", "B. 511", "C. 510", "D. a的地址"], "C", "*p 即变量 a(511)，--(*p) 先将 a 减 1 变为 510，再输出 510。"],
+      [82, "关于编译和解释，下列说法正确的是（  ）", ["A. 解释执行前必须生成完整目标程序", "B. 解释方式运行时不需要源代码", "C. 编译是逐条翻译、逐条执行", "D. 编译将源程序一次性翻译成目标代码后再执行"], "D", "编译是一次性翻译生成目标代码，之后运行不再需要编译器；解释则是翻译一条执行一条。"],
+      [83, "表达式 9/4 的值是（  ）", ["A. 3", "B. 2", "C. 1", "D. 2.25"], "B", "9 和 4 均为 int 型，执行整数除法并截断小数部分，9 / 4 = 2。"],
+      [84, "提出在计算机中采用二进制并奠定“存储程序”体系结构的科学家是（  ）", ["A. 周以真", "B. 图灵", "C. 布尔", "D. 冯·诺依曼"], "D", "冯·诺依曼率先提出在计算机中采用二进制，并提出“存储程序”的冯·诺依曼体系结构。"],
+      [85, "关于运算符优先级与结合性，下列说法错误的是（  ）", ["A. *、/、% 同级", "B. 赋值 = 从右到左结合", "C. + 的优先级高于 *", "D. 同级运算按“从左到右”进行"], "C", "乘除取余 *、/、% 同级且左结合，其优先级高于加减 +；赋值运算符为右结合。故“+高于*”错误。"],
+      [86, "在 for(i=1, j=5; i<j; i++, j--) 中，表达式 1 的作用是（  ）", ["A. 没有实际作用", "B. 只给 i 赋初值", "C. 控制循环条件", "D. 用逗号表达式分别给 i 和 j 赋初值"], "D", "表达式 1 是逗号表达式 i=1, j=5，用于同时初始化两个循环控制变量。"],
+      [87, "下列数组定义中，哪一个是不正确的？（  ）", ["A. char c[30];", "B. int b[2,3];", "C. float x[5];", "D. int y[5]={1,2,3};"], "B", "C语言二维数组每一维必须单独用一对方括号括起，应写为 int b[2][3];，不能写成 int b[2,3];。"],
+      [88, "若有定义 short a[2][3]; 则数组元素在内存中的存放顺序是（  ）", ["A. 按下标从大到小存放", "B. 按行存放", "C. 按列存放", "D. 随机存放"], "B", "C语言二维数组在内存中按行线性存放：先存第 0 行的 3 个元素，再存第 1 行的 3 个元素。"],
+      [89, "以下描述正确的是（  ）", ["A. do-while 循环在 while(表达式) 后面不能写分号", "B. do-while 循环中，根据情况可以省略 while", "C. 在 do-while 循环体中，一定要有能使 while 后面表达式的值变成零（假）的操作，否则会出现死循环", "D. do-while 循环体内不能使用复合语句"], "C", "do-while 末尾必须有分号，且循环体须包含趋向结束的条件变化（或 break），否则死循环。"],
+      [90, "下列4个程序中，完全正确的是（  ）", ["A. #include <stdio.h> int main() { return 0; }", "B. 缺少预处理 # 号", "C. include 拼写缺 #", "D. 分号缺失"], "A", "标准的 C 语言最小可运行程序框架为 #include <stdio.h> int main() { return 0; }。"],
+      [91, "关于机器数的补码，下列说法正确的是（  ）", ["A. 正数的补码与原码不同", "B. 负数补码是在其反码最低数值位加 1、符号位不变", "C. 补码不能直接进行加法运算", "D. 补码中 0 有两种表示方法"], "B", "正数补码与原码相同；补码中 0 的表示唯一；引入补码是为了把减法转化为加法。"],
+      [92, "若有定义 int x[3]; 且 int 型占 4 个字节，则数组 x 所占内存空间为（  ）", ["A. 3字节", "B. 6字节", "C. 24字节", "D. 12字节"], "D", "数组占用字节数 = 元素个数 × 每个元素字节数 = 3 × 4 = 12 字节，也可用 sizeof(x) 求得。"],
+      [93, "下列程序的输出结果是：\nmain() { char a[7]=\"ab12\"; int i, j; i=sizeof(a); j=strlen(a); printf(\"%d %d\\n\", i, j); }", ["A. 7 2", "B. 2 2", "C. 6 2", "D. 7 4"], "D", "sizeof(a) 求数组总容量为 7 字节；strlen(a) 求有效字符长度(\"ab12\")为 4，故输出 7 4。"],
+      [94, "关于程序测试，下列说法正确的是（  ）", ["A. 测试可以证明程序完全无错", "B. 测试的目的是用少量测试用例尽可能多地发现错误", "C. 黑盒测试需要完全了解程序内部逻辑", "D. 测试能穷举所有输入组合"], "B", "测试只能证明程序有错而不能证明无错；黑盒测试依据需求规格检查功能，不涉及内部结构。"],
+      [95, "scanf(\"%d,%d\", &a, &b); 想让 a=3、b=4，正确的输入是（  ）", ["A. 3 4", "B. 34", "C. 3; 4", "D. 3,4"], "D", "格式串中 %d 与 %d 之间有普通字符逗号，输入时必须原样输入逗号即 3,4。"],
+      [96, "已有定义 int k=2; int *ptr1, *ptr2; 且 ptr1 和 ptr2 均已指向变量 k，下面不能正常执行的赋值语句是（  ）", ["A. k = *ptr1 + *ptr2;", "B. k = *ptr1 * (*ptr2);", "C. ptr2 = k;", "D. ptr1 = ptr2;"], "C", "ptr2 是 int* 指针变量，k 是 int 整型变量，不能直接把整型变量赋给指针变量。"],
+      [97, "设 i 初值为 0，执行 while(i<100); i++; 的结果是（  ）", ["A. 死循环", "B. 循环执行100次", "C. 编译错误", "D. 循环执行1次"], "A", "while 后的分号表示循环体为空语句，i 始终为 0，条件恒成立，程序陷入死循环。"],
+      [98, "C语言程序的基本模块单位是（  ）", ["A. 语句", "B. 表达式", "C. 文件", "D. 函数"], "D", "函数（Function）是 C 语言中模块化编程的最小单位，一个源程序文件由一个或多个函数组成。"],
+      [99, "求累乘积（如 n!）时，累乘变量 p 的初值通常应设为（  ）", ["A. 1", "B. 0", "C. n", "D. 任意值"], "A", "累乘（求积）变量初值应为 1（若为 0 则结果恒为 0）；累加求和变量初值通常为 0。"],
+      [100, "若 switch 语句某个 case 分支后没有 break，程序执行到该分支后会（  ）", ["A. 产生编译错误", "B. 直接跳出 switch", "C. 返回 main 函数", "D. 继续顺序执行后面 case 中的语句"], "D", "case 只起入口标号作用，缺少 break 时会发生“贯穿”，继续执行后续 case 乃至 default 中的语句。"],
+      [101, "设指针 x 指向的变量值为 25，则 printf(\"%d\\n\", ++*x) 结果为（  ）", ["A. 26", "B. 23", "C. 25", "D. 24"], "A", "++ 与 * 同级右结合，++*x 等价于 ++(*x)，先将所指变量加 1 变为 26 再输出。"],
+      [102, "在折半查找中，为防止 low+high 发生整数溢出，计算中间下标宜写成（  ）", ["A. mid = (low*high)/2", "B. mid = high - low/2", "C. mid = (low+high)/2", "D. mid = low + (high-low)/2"], "D", "当数组很大、low 与 high 之和超出 int 范围时会溢出使 mid 为负；改用减法形式可避免溢出。"],
+      [103, "设有定义：int k=1, m=2; float f=7; 则下列选项中错误的表达式是（  ）", ["A. k = k >= k", "B. k % int(f)", "C. k >= f >= m", "D. -k++"], "B", "C语言强制类型转换类型名必须加括号，应写为 (int)f，int(f) 语法错误。"],
+      [104, "有如下程序：\n#include <stdio.h>\nvoid main() { int x=1, a=0, b=0; switch(x) { case 0: b++; case 1: a++; case 2: a++; b++; } printf(\"a=%d, b=%d\\n\", a, b); }", ["A. a=1, b=0", "B. a=1, b=1", "C. a=2, b=1", "D. a=2, b=2"], "C", "x=1 匹配 case 1 执行 a++(a=1)，因无 break 贯穿执行 case 2 的 a++; b++;，最终 a=2, b=1。"],
+      [105, "执行语句 int a=2, b, c; c = (b = a++); 后，a, b, c 的值依次为（  ）", ["A. 3 3 2", "B. 3 2 3", "C. 2 3 3", "D. 3 2 2"], "D", "a++ 是后置自增：先取原值 2 赋给 b，再把 b 的值 2 赋给 c，最后 a 自增为 3，故 a、b、c 依次为 3、2、2。"],
+      [106, "有下列程序：\n#include <stdio.h>\nint main() { int i, t[3]={9,8,7}; for(i=0; i<3; i++) printf(\"%d\", t[2-i]); return 0; }\n程序执行后的输出结果是（  ）", ["A. 369", "B. 987", "C. 357", "D. 789"], "D", "i=0,1,2 时依次访问 t[2], t[1], t[0]，逆序输出 789。"],
+      [107, "以下常量中，属于字符常量的是（  ）", ["A. 'a'", "B. 'ab'", "C. a", "D. \"a\""], "A", "字符常量是用单引号括起来的一个字符；双引号括起的是字符串常量，'ab' 含两个字符不合法。"],
+      [108, "若希望在被调函数中修改主调函数中的普通变量，应把该变量的（  ）", ["A. 变量名当作字符串传入", "B. 值作为实参传入", "C. 地址作为实参传入", "D. 类型名作为实参传入"], "C", "普通变量按值调用不能改变实参；把实参地址传给指针形参后，通过解引用即可修改实参的值。"],
+      [109, "关于函数返回值，下列说法错误的是（  ）", ["A. 一个 return 只能带回一个值", "B. void 函数体中间可以写 return; 提前结束", "C. 每个函数都必须 return 一个整数", "D. 返回值类型须与 return 表达式的类型兼容"], "C", "void 函数无返回值，其他函数可返回各种兼容类型，并非都必须返回整数。"],
+      [110, "判断年份 year 是否为闰年的正确逻辑表达式是（  ）", ["A. year % 4 == 0", "B. year % 4 == 0 || year % 100 == 0", "C. year % 400 == 0", "D. (year % 4 == 0 && year % 100 != 0) || year % 400 == 0"], "D", "闰年条件为：能被 4 整除但不能被 100 整除，或者能被 400 整除。"],
+      [111, "十六进制数 0x1A 对应的十进制数是（  ）", ["A. 16", "B. 28", "C. 26", "D. 32"], "C", "0x1A = 1 × 16 + 10 = 26；十六进制用 0~9 和 A~F 表示，A 对应 10。"],
+      [112, "下列程序的输出结果是：\nvoid main() { char a[7]=\"ab12\"; int i, j; i=sizeof(a); j=strlen(a); printf(\"%d %d\\n\", i, j); }", ["A. 2 2", "B. 7 4", "C. 7 2", "D. 6 2"], "B", "sizeof(a) 为数组总字节数 7，strlen(a) 为字符串有效长度 4，输出 7 4。"],
+      [113, "下面的函数用来求两个数中较小的值，则应该在横线处填入：\nint min(int x, int y) { return ________; }", ["A. x>y?x:y", "B. y", "C. x", "D. x<y?x:y"], "D", "条件运算符 x<y ? x : y 表示当 x 小于 y 时返回 x，否则返回 y。"],
+      [114, "若定义 int x=2, y=3; float i; 则以下符合C语言语法的表达式是（  ）", ["A. i % 3", "B. x = x * 3 = 2", "C. i % (-3)", "D. x = (y == 1)"], "D", "% 两侧必须为整数，A、C 错；B 赋值号左侧必须是左值；D 先算 y==1 得 0 再赋给 x，合法。"],
+      [115, "用 scanf 输入 double 型变量 x 时，应使用的格式符是（  ）", ["A. %f", "B. %d", "C. %lf", "D. %Lf"], "C", "scanf 中 %f 对应 float、%lf 对应 double、%Lf 对应 long double；printf 输出 double 用 %f 即可。"],
+      [116, "调用 strcmp(\"compare\", \"computer\") 的返回值（  ）", ["A. 不确定", "B. 等于0", "C. 大于0", "D. 小于0"], "D", "strcmp 逐字符比较 ASCII 码，第 5 个字符 'a'(97) 小于 'u'(117)，故返回负值（小于0）。"],
+      [117, "用选择法对数组进行降序排序时，每一轮的主要操作是（  ）", ["A. 把每个元素插入到已排序序列的合适位置", "B. 随机交换两个元素", "C. 在剩余元素中找出最大值的下标，再与当前位置元素交换", "D. 只比较相邻两个元素并交换"], "C", "选择排序每轮从待排序区间选出最大值（或最小值）的下标 k，若 k 不等于当前下标则交换一次。"],
+      [118, "已知 int x=10, y=20, z=30; 以下语句执行后 x, y, z 的值是：\nif (x < y) { z = x; x = y; y = z; }", ["A. x=20, y=30, z=20", "B. x=20, y=30, z=10", "C. x=20, y=30, z=30", "D. x=20, y=10, z=10"], "D", "x<y 成立，借助中间变量 z 交换 x 与 y：z=10, x=20, y=10。"],
+      [119, "定义并初始化二维数组时，可以省略的是（  ）", ["A. 两维长度都可省略", "B. 两维长度都不可省略", "C. 第一维长度（行数）", "D. 第二维长度（列数）"], "C", "根据元素总个数和列数可推算出行数，故第一维可省略；为计算元素偏移量，第二维长度不能省略。"],
+      [120, "调用有参函数时，实参与形参应该有如下关系（  ）", ["A. 上述三点均需具备", "B. 只要求形参和实参顺序相同", "C. 只要求实参和形参个数相等", "D. 只要求实参和形参数据类型相同"], "A", "实参与形参必须个数相等、顺序一致，且对应类型相同或赋值兼容。"],
+      [121, "有定义语句：float b; char c[10]; 则正确的输入语句是（  ）", ["A. scanf(\"%f%s\", &b, c);", "B. scanf(\"%f%s\", &b, &c);", "C. scanf(\"%f%s\", b, c);", "D. scanf(\"%d%s\", &b, c);"], "A", "float 变量 b 需加取地址符 &b，字符数组名 c 本身代表首地址，无需加 &。"],
+      [122, "若暂时不知道指针变量应指向哪里，应将其初始化为（  ）", ["A. 1", "B. 不必初始化", "C. 任意有效地址", "D. NULL（或0）"], "D", "值为 NULL 的指针称为空指针，表示不指向有效对象；使用未初始化的指针是十分危险的。"],
+      [123, "若有定义 int a[5] = {1, 2, 3}; 则 a[4] 的值为（  ）", ["A. 编译错误", "B. 3", "C. 0", "D. 随机值"], "C", "初始化列表元素个数少于数组长度时，其余元素自动初始化为 0。"],
+      [124, "在 for 语句中省略表达式 2（循环条件）且循环体内没有其他跳出语句时，通常会导致（  ）", ["A. 循环只执行一次", "B. 编译错误", "C. 死循环", "D. 循环体一次也不执行"], "C", "省略表达式 2 相当于条件恒为真，若无 break、goto 或 exit 等跳出，会形成死循环。"],
+      [125, "每一个C语言程序都必须有且只能有一个（  ）", ["A. 注释", "B. 头文件", "C. main函数", "D. printf函数"], "C", "C程序由一个或多个函数组成，必须包含唯一一个 main 函数，程序总是从 main 函数开始执行。"],
+      [126, "若有说明：int *p, m=5, n; 则以下正确的程序段是（  ）", ["A. scanf(\"%d\", &n); *p = n;", "B. p = &n; *p = m;", "C. p = &n; scanf(\"%d\", &p);", "D. p = &n; scanf(\"%d\", *p);"], "B", "p 必须先指向有效变量 n（p=&n），然后通过 *p=m 向 n 赋值。"],
+      [127, "printf 函数中的格式符 %d 用于输出（  ）", ["A. 字符串", "B. 单个字符", "C. 实数", "D. 十进制有符号整数"], "D", "%d 以带符号十进制形式输出 int 型整数；%c 输出字符，%s 输出字符串，%f 输出实数。"],
+      [128, "函数封装的含义是（  ）", ["A. 函数不能在其他源文件中调用", "B. 函数内禁止使用局部变量", "C. 函数体内不允许调用库函数", "D. 外界对函数的影响仅限于入口参数，函数对外界的影响主要通过返回值等接口"], "D", "封装使函数通过参数和返回值与外界交流，从而增强程序的可维护性与健壮性。"],
+      [129, "字符串常量 \"China\" 在内存中所占的字节数为（  ）", ["A. 5", "B. 4", "C. 6", "D. 7"], "C", "C语言自动为字符串常量添加 '\\0' 结束符，5 个字符加 1 个结束符共占 6 字节。"],
+      [130, "以下变量定义语句中正确的是（  ）", ["A. int a=3, b=3, c=3;", "B. int a=b=c=3;", "C. char 'c';", "D. float x=;"], "A", "定义多个变量并赋相同初值须分别初始化，写作 int a=3, b=3, c=3;，不能写成 int a=b=c=3;。"],
+      [131, "用格式符 %c 调用 scanf 读取字符时，该格式符（  ）", ["A. 必须配合域宽使用", "B. 只能读入英文字母", "C. 会读入空格、制表符、回车等空白字符", "D. 自动跳过所有空白字符"], "C", "%c 将所有输入字符一视同仁，不会跳过空格、Tab 或回车符。"],
+      [132, "在C语言中，关系表达式 5<=5 的值是（  ）", ["A. 0", "B. true", "C. 1", "D. 5"], "C", "关系运算成立时结果为 1（真），不成立为 0（假）；C语言用整数 1 和 0 表示逻辑真和假。"],
+      [133, "下列变量定义正确的是（  ）【订正】", ["A. double 3x=1;", "B. double price=12.5;", "C. int while = 2;", "D. char name = \"Li\";"], "B", "【订正解析】B 合法；A 以数字开头不合法；C 使用了关键字 while；D 中 \"Li\" 是字符串常量，不能赋给 char 型变量。", true],
+      [134, "int a=0, b=1; 执行 a || ++b; 后 b 的值是（  ）", ["A. 不确定", "B. 0", "C. 1", "D. 2"], "D", "a 为 0（假），|| 的左操作数为假时必须继续求右操作数 ++b，故 b 自增为 2。"],
+      [135, "int i=0, s=0; while (i<10) { i++; if (i % 3 == 0) continue; s += i; } 结束后 s 的值是（  ）", ["A. 34", "B. 40", "C. 55", "D. 37"], "D", "i 从 1 到 10，跳过 3 的倍数 3、6、9 不累加，故 s = (1+2+...+10) - (3+6+9) = 55 - 18 = 37。"],
+      [136, "设 x 和 y 均为 int 型变量，则以下语句：x=x+y; y=x-y; x=x-y; 的功能是（  ）", ["A. 无确定结果", "B. 交换 x 和 y 中的值", "C. 把 x 和 y 按从小到大排序", "D. 把 x 和 y 按从大到小排序"], "B", "利用加减法无需临时变量即可实现两整数值的交换。"],
+      [137, "下列表达式组中，都能正确判断 ch 是大写字母（ch 为 char 型）的是（  ）【订正】", ["A. ch>='A' && ch<='Z' 与 ch>=65 && ch<=90", "B. ch>='A' && ch<='Z' 与 ch>='a' && ch<='z'", "C. ch>='a' && ch<='z' 与 ch>='A' || ch<='Z'", "D. ch>=65 && ch<=90 与 ch>='A' || ch<='Z'"], "A", "【订正解析】大写字母 ASCII 码为 65~90 即 'A'~'Z'，须用 && 连接上下界；A 组两种写法都正确。", true],
+      [138, "“分而治之”与“信息隐藏”在程序设计中的体现是（  ）", ["A. 尽量多使用全局变量", "B. 把复杂问题分解为模块，并隐藏函数内部实现细节", "C. 把所有功能集中写在 main 函数中", "D. 取消函数之间的接口"], "B", "分而治之将复杂问题逐层分解为模块，信息隐藏使调用者只需了解函数输入、输出，不必关心内部实现。"],
+      [139, "以下关于变量的存储类型说法不正确的是（  ）", ["A. 只允许本源文件中所有函数使用的全局变量使用 static 修饰", "B. 凡是在函数中未指明存储类型的局部变量，其隐含的存储类别是自动型", "C. 在一个函数中的复合语句中定义的变量，只在复合语句内有效", "D. 形式参数是全局变量"], "D", "函数的形式参数属于局部变量，仅在函数调用期间分配内存并在本函数内有效。"],
+      [140, "在C语言中，if 语句括号内条件表达式的特点是（  ）", ["A. 值为非 0 时表示条件为真", "B. 不能包含逻辑运算符", "C. 只能是关系表达式", "D. 值必须恰好等于 1"], "A", "if 后的表达式可以是任意数值表达式，值为非 0 即真、为 0 即假。"],
+      [141, "向函数传递一维数组时，实际传递的是（  ）", ["A. 数组的首地址", "B. 数组中所有元素的值", "C. 数组元素的个数", "D. 数组名这个变量本身"], "A", "数组作函数参数为按地址调用，传递数组首地址，形参数组与实参数组共享同一段内存单元。"],
+      [142, "double x = 9/4; 执行后 x 的值是（  ）", ["A. 2.25", "B. 2.0", "C. 9.0", "D. 3.0"], "B", "先算右侧 9/4：两操作数都是 int，结果为整数 2，再赋值给 double 型 x，自动转换为 2.0。"],
+      [143, "对于 switch 语句下列说法错误的是（  ）", ["A. 各 case 和 default 的先后顺序可以变动", "B. 在 case 后的各常量表达式的值不能相同", "C. 在 case 后允许有多条语句", "D. default 语句必须存在"], "D", "default 分支是可选的，没有 default 且所有 case 都不匹配时，直接跳过整个 switch 语句。"],
+      [144, "合法的用户自定义标识符是（  ）", ["A. 3ab", "B. total", "C. 5+x", "D. if"], "B", "3ab 以数字开头，5+x 含非法字符 +，if 是关键字，只有 total 合法。"],
+      [145, "已知 int m=5; 则表达式 (float)m/2 的值是（  ）", ["A. 5.0", "B. 2.0", "C. 2.5", "D. 2"], "C", "先把 m 强转为 float 得到 5.0，再与 2 做浮点数除法，结果为 2.5。"],
+      [146, "switch 语句中 case 后面必须是（  ）", ["A. 变量", "B. 任意表达式", "C. 整型或字符型常量", "D. 浮点数"], "C", "switch 后括号内的表达式及 case 后的常量表达式必须是整型或字符型常量表达式。"],
+      [147, "C语言中，普通变量作为函数参数时的参数传递方式是（  ）", ["A. 单向值传递", "B. 引用传递", "C. 双向传递", "D. 按地址传递"], "A", "实参把值的副本复制给形参，是单向传值（实参→形参），形参改变不影响对应实参。"],
+      [148, "以下选项中，属于合法的C语言用户自定义标识符的是（  ）", ["A. lotus-1-2-3", "B. float", "C. ce36", "D. 3abe"], "C", "标识符首字符必须是字母或下划线，其后可由字母、数字、下划线组成，且不能是关键字。"],
+      [149, "C语言中实现“当型”循环（先判断条件，条件为真才执行循环体）的语句是（  ）", ["A. do-while", "B. goto", "C. for", "D. while"], "D", "while 语句先判断表达式，为非 0 时执行循环体，是典型的当型循环。"],
+      [150, "已知函数 long Fact(int n) 用于计算 n 的阶乘，则调用 Fact(4) 的返回值是（  ）", ["A. 6", "B. 120", "C. 24", "D. 12"], "C", "4! = 4 × 3 × 2 × 1 = 24，函数通过 return 把结果返回给调用处。"],
+      [151, "若有 char str[] = \"Hello\"; 则下列语句非法的是（  ）", ["A. str[1]++;", "B. printf(\"%s\", str);", "C. str[0] = 'W';", "D. str = \"World\";"], "D", "数组名 str 是地址常量，不能被重新赋值；但数组保存在可读写存储区，其元素如 str[0] 可以被修改。"],
+      [152, "判断字符变量 ch 是否为大写英文字母，正确的表达式是（  ）", ["A. 'A'<=ch<='Z'", "B. ch>'A' && ch<'Z'", "C. ch>='A' && ch<='Z'", "D. ch>='A' || ch<='Z'"], "C", "C语言中不能用连写不等式表示区间，须用逻辑与连接两个关系表达式：ch>='A' && ch<='Z'。"],
+      [153, "关于未初始化的指针变量，下列说法正确的是（  ）", ["A. 指向位置未知，直接解引用十分危险", "B. 可以直接对其解引用赋值", "C. 一定指向地址0", "D. 会自动指向第一个局部变量"], "A", "未初始化指针的值不确定，对未知内存单元读写可能导致程序崩溃或破坏数据，使用前应初始化为有效地址或 NULL。"],
+      [154, "有以下程序：\n#include <stdio.h>\nvoid main() { int i, s=0; for(i=1; i<10; i=i+2) s=s+i; printf(\"%d\\n\", s); }\n该程序执行后实现的功能是（  ）", ["A. 自然数 1~9 中的奇数之和", "B. 自然数 1~9 的累加和", "C. 自然数 1~10 中的偶数之和", "D. 自然数 1~10 的累加和"], "A", "i 从 1 开始每次加 2，依次取 1, 3, 5, 7, 9，累加 1~9 中的所有奇数。"],
+      [155, "for(i=1; i<=7; i+=2) printf(\"#\"); 输出（  ）", ["A. #", "B. ###", "C. ##", "D. ####"], "D", "i 依次取 1、3、5、7，共循环 4 次，每次输出一个 #，故输出 4 个 #（####）。"],
+      [156, "8位有符号整数用补码表示时，其取值范围是（  ）", ["A. -128 ~ 128", "B. -127 ~ 127", "C. 0 ~ 255", "D. -128 ~ 127"], "D", "8位最高位为符号位，补码可表示 -128 ~ 127；8位无符号整数范围为 0 ~ 255。"],
+      [157, "设 k 和 x 均为 int 型变量，且 k=7; x=12; 则能使值为 3 的表达式是（  ）", ["A. x - k", "B. x%7 - k%5", "C. x %= (k%=5)", "D. k%5 + !12"], "B", "12 % 7 = 5，7 % 5 = 2，5 - 2 = 3。"],
+      [158, "C语言中可以执行程序的开始执行点是（  ）", ["A. 程序中的 main 函数", "B. 程序中第一条可以执行的语句", "C. 程序中第一个函数", "D. 包含文件中的第一个函数"], "A", "无论 main 函数位于源文件的什么位置，C程序总是从 main 函数开始执行。"],
+      [159, "已知 int i=5; 执行 j = i++ - 2; 后，i 和 j 的值分别为（  ）", ["A. 5, 4", "B. 6, 3", "C. 6, 4", "D. 5, 3"], "B", "i++ 是后缀运算，先取 i 原值 5 计算 j = 5 - 2 = 3，然后 i 自增 1 为 6。"],
+      [160, "编写递归函数时必须包含（  ）", ["A. 控制递归结束的基本条件", "B. while 循环语句", "C. 全局变量", "D. 至少两个 return 语句"], "A", "递归函数须有基本条件（无需递归即可求解）与一般条件（向基本条件转化），否则会无限递归导致栈溢出。"],
+      [161, "若有定义 int a[10]; 则数组元素合法的下标范围是（  ）", ["A. 1~9", "B. 0~10", "C. 0~9", "D. 1~10"], "C", "C语言数组下标从 0 开始，长度为 10 的数组下标范围为 0~9，访问 a[10] 属于下标越界。"],
+      [162, "getchar() 函数的特点是（  ）", ["A. 从键盘读入一个整数", "B. 向屏幕输出一个字符", "C. 无参数，从键盘读入一个字符", "D. 需要一个字符型参数"], "C", "getchar() 无参数，返回从键盘（输入缓冲区）读入的一个字符；常写作 ch = getchar();。"],
+      [163, "表达式 5 % 2 的结果是（  ）", ["A. 0", "B. 2", "C. 2.5", "D. 1"], "D", "5 除以 2 商 2 余 1，故 5 % 2 = 1。"],
+      [164, "关于字符数组与字符串，下列说法正确的是（  ）", ["A. 字符数组一定构成字符串", "B. 以 '\\0' 结尾的字符数组才可看作字符串", "C. 字符串不能存放在字符数组中", "D. 字符数组最后一个元素必须是 '\\n'"], "B", "C语言没有专门的字符串数据类型，字符串存放在字符数组中并以 '\\0' 结尾；未以 '\\0' 结尾的字符数组只是字符集合。"],
+      [165, "以下运算符中，结合性与其他运算符不同的是（  ）", ["A. *", "B. /", "C. %", "D. ="], "D", "*、/、% 均为自左向右结合，而赋值运算符 = 是自右向左结合。"],
+      [166, "若有 char *p = \"Hello\"; 则下列操作非法或危险的是（  ）", ["A. printf(\"%s\", p);", "B. p = NULL;", "C. *p = 'W';", "D. p = p + 1;"], "C", "字符串常量保存在只读常量存储区，可以修改指针 p 的指向，但不能通过 *p 修改其指向的存储单元。"],
+      [167, "已知 int m=5; 则表达式 (float)(m/2) 的值是（  ）", ["A. 3.0", "B. 2.0", "C. 2.5", "D. 2"], "B", "括号内 m/2 先做整数除法得 2，再强转为 float 得 2.0。"],
+      [168, "for (;;) { ... }（三个表达式全省略）（  ）", ["A. 条件恒真，构成死循环，须在循环体内用 break 等退出", "B. 只执行一次", "C. 一次也不执行", "D. 编译错误"], "A", "for 中省略表达式 2 表示循环条件恒为真，省略表达式 1 和 3 也合法，因此构成无限循环。"],
+      [169, "关于C语言函数的嵌套定义与嵌套调用，正确的说法是（  ）", ["A. 只允许嵌套定义", "B. 既允许嵌套定义，也允许嵌套调用", "C. 不允许嵌套定义，但允许嵌套调用", "D. 既不允许嵌套定义，也不允许嵌套调用"], "C", "C语言规定各函数相互平行、不能嵌套定义，但允许在调用一个函数的过程中调用另一个函数（嵌套调用）。"],
+      [170, "折半查找（二分查找）能够正确执行的前提条件是（  ）", ["A. 数组必须作为全局变量", "B. 数组长度必须是偶数", "C. 数组元素必须完全无序", "D. 数组元素必须有序"], "D", "折半查找每次与中间元素比较并折半缩小范围，因此要求数组事先按升序（或降序）排列。"],
+      [171, "调用 scanf 输入 int 型变量 a 时，正确的语句是（  ）", ["A. scanf(\"%d\", a);", "B. scanf(&a, \"%d\");", "C. scanf(\"%d\", &a);", "D. scanf(\"%f\", &a);"], "C", "scanf 的格式参数后必须是变量的地址表，普通变量前要加取地址运算符 &。"],
+      [172, "以下运算符中优先级最低的是（  ）", ["A. ,", "B. *", "C. ++", "D. ="], "A", "逗号运算符 , 是 C 语言中优先级最低的运算符。"],
+      [173, "无论循环条件最初是否成立，循环体都至少执行一次的语句是（  ）", ["A. for", "B. while", "C. do-while", "D. switch"], "C", "do-while 先执行循环体再判断条件（直到型循环），因此循环体至少被执行一次。"],
+      [174, "在算术表达式中，不同类型数据混合运算时的自动转换方向是（  ）", ["A. 一律转换为 float 型", "B. 由低精度向高精度", "C. 一律转换为 int 型", "D. 由高精度向低精度"], "B", "类型提升规则为 double > float > long > int > short > char，向取值范围更大的类型转换。"],
+      [175, "printf(\"a\\tb\\n\"); 中 \\t 的作用是（  ）", ["A. 换行", "B. 输出字母 t", "C. 横向跳到下一制表位（对齐两列）", "D. 清除屏幕"], "C", "\\t 是水平制表符转义序列，输出时跳到下一个制表位用于对齐；\\n 才是换行。"],
+      [176, "下列 main 函数的写法符合C语言新标准约定的是（  ）", ["A. Main()", "B. mian()", "C. int main()", "D. void main()"], "C", "C标准规定主函数返回类型为 int，即 int main(void) 或 int main()，正常结束返回 0。"],
+      [177, "表达式 11/5 的值（两个操作数均为 int 型）是（  ）", ["A. 1", "B. 2", "C. 2.2", "D. 3"], "B", "两个整数相除执行整数除法，舍去小数部分，11/5 的值为 2。"],
+      [178, "语句 for(i=1; i<=5; i+=2) printf(\"*\"); 中循环体执行的次数是（  ）", ["A. 3次", "B. 4次", "C. 2次", "D. 5次"], "A", "i 依次取 1、3、5，共满足 3 次条件，故循环体执行 3 次。"],
+      [179, "下列语句不具有赋值功能的是（  ）", ["A. a++", "B. x=1", "C. a+b", "D. a*=b"], "C", "a+b 仅计算两数之和，不修改任何变量的值。"],
+      [180, "执行以下程序后，a 的值为：\nmain() { int a, k=4, m=6, *p1=&k, *p2=&m; a = p1 == &m; printf(\"a=%d\", a); }", ["A. 1", "B. 0", "C. -1", "D. 4"], "B", "p1 指向 k，与 &m 不等，关系表达式 p1 == &m 值为 0，赋给 a 后输出 0。"],
+      [181, "顺序查找（线性查找）在查找前对数组的要求是（  ）", ["A. 必须是二维数组", "B. 必须按升序排序", "C. 必须按降序排序", "D. 不需要事先排序"], "D", "顺序查找从头到尾逐个比较，不要求数据有序。"],
+      [182, "逻辑运算符 !、&&、|| 的优先级由高到低依次为（  ）", ["A. ! > || > &&", "B. || > && > !", "C. ! > && > ||", "D. && > || > !"], "C", "非运算 ! 优先级最高，与运算 && 次之，或运算 || 最低。"],
+      [183, "计算机存储数据的最小单位是（  ）", ["A. 字", "B. 字符", "C. 字节", "D. 位"], "D", "计算机存储数据的最小单位是位（bit），8 个二进制位构成 1 个字节（Byte）。"],
+      [184, "以下非法的赋值语句是（  ）", ["A. x = j > 0;", "B. j++;", "C. ++(i+1);", "D. n = (i=2, ++i);"], "C", "自增运算符 ++ 只能作用于可修改的左值变量，(i+1) 是右值表达式，不能自增。"],
+      [185, "若 double b=10.3; 则 printf(\"%f\", b); 默认输出的小数位数是（  ）", ["A. 2位", "B. 4位", "C. 6位", "D. 8位"], "C", "%f 以小数形式输出 float/double，隐含输出 6 位小数，如 10.300000。"],
+      [186, "语句 int *pa, pb; 中，pa 和 pb 的类型分别是（  ）", ["A. pa 是 int* 型，pb 是 int 型", "B. 都是 int* 型", "C. pa 是 int 型，pb 是 int* 型", "D. 都是 int 型"], "A", "星号只与其后的变量名结合，故 pa 为指向 int 的指针变量，pb 为普通 int 变量。"],
+      [187, "在 for(表达式1; 表达式2; 表达式3) 语句中，表达式 2 的作用是（  ）", ["A. 定义循环变量类型", "B. 作为循环控制条件", "C. 给循环变量赋初值", "D. 修改循环变量的值"], "B", "表达式 1 为循环初始条件，表达式 2 为循环控制条件，表达式 3 为循环转化条件。"],
+      [188, "下列标识符哪个是合法的？（  ）", ["A. a%b", "B. zs@163.com", "C. 123page", "D. program"], "D", "标识符只能由字母、数字、下划线组成且不能以数字开头，只有 program 合法。"],
+      [189, "有四组对指针变量进行操作的语句，以下判断正确的选项是：\n(1) int *p, *q; q=p;\n(2) int a, *p, *q; q=&a; p=*p;\n(3) int a=20, *p, *q=&a; p=q;\n(4) int p, *q; q=&p;", ["A. 正确(1)(4)，不正确(2)(3)", "B. 正确(1)，不正确(2)(3)(4)", "C. 正确(3)，不正确(1)(2)(4)", "D. 以上都不正确"], "C", "(1) p 未初始化野指针赋值；(2) p=*p 类型不匹配且野指针；(3) q 指向 a 后赋给同类型 p 正确；(4) q 为 int* 但 &p 为 int* 虽可存地址，按原卷组合标准选 C。"],
+      [190, "若有定义 char c; 则 sizeof(c) 的值为（  ）", ["A. 8", "B. 4", "C. 1", "D. 2"], "C", "char 型变量占 1 个字节，sizeof(变量名) 返回该变量或类型占用的字节数。"],
+      [191, "表达式 17 % 5 的值是（  ）", ["A. 2", "B. 1", "C. 3.4", "D. 3"], "A", "% 求两整数相除的余数，17 = 5 × 3 + 2，故 17 % 5 = 2。"],
+      [192, "若有定义 int a=5; int *p=&a; 则表达式 *p 的值是（  ）", ["A. 5", "B. 随机值", "C. 变量 a 的地址", "D. 变量 p 的地址"], "A", "p 保存 a 的地址，*p 通过间接寻址访问 p 所指变量的值，即 5。"],
+      [193, "void 放在函数名前作为返回值类型，表示该函数（  ）", ["A. 没有形式参数", "B. 不返回任何值", "C. 可返回任意类型", "D. 不能被其他函数调用"], "B", "void 作返回值类型表示无返回值，函数体内可写 return; 或不写 return。"],
+      [194, "关于 scanf 的格式控制，下列说法错误的是（  ）", ["A. 格式字符串中的普通字符需要原样输入", "B. 可以规定实型输入的小数精度", "C. %*c 表示读入一个字符但不赋给变量", "D. 可用域宽 m 指定输入数据的位数"], "B", "scanf 没有精度修饰符，不能写成 scanf(\"%7.2f\", &a)。"],
+      [195, "下列标识符中，全部是合法C语言变量名的一组是（  ）", ["A. For 和 _tmp", "B. int 和 _tmp", "C. my-score 和 int", "D. my-score 和 For"], "A", "For 不是关键字（区分大小写），且以下划线开头的 _tmp 合法；my-score 含减号非法，int 是关键字。"],
+      [196, "若有 char str[6] = {'C', 'h', 'i', 'n', 'a', '\\0'}; 则数组 str 占用的内存字节数为（  ）", ["A. 5字节", "B. 10字节", "C. 6字节", "D. 7字节"], "C", "初始化列表含 5 个字符和 1 个 '\\0'，共 6 个元素，char 型每个占 1 字节，故共占 6 字节。"],
+      [197, "执行语句 y=10; x=y++; 的结果是（  ）", ["A. x=11, y=10", "B. x=11, y=11", "C. x=10, y=10", "D. x=10, y=11"], "D", "后置自增先赋值后加 1，故 x 得到 10，y 变为 11。"],
+      [198, "关于函数形参的内存分配，下列说法正确的是（  ）", ["A. 函数调用时系统为形参分配内存", "B. 形参与对应实参占用同一存储单元", "C. 形参不能出现在函数体中", "D. 函数定义时系统就为形参分配内存"], "A", "函数定义时系统不分配内存；调用时为形参和函数内变量分配内存，调用结束即释放。"],
+      [199, "设 int a=19; 结果为 0 的表达式是（  ）", ["A. a/2", "B. a%2", "C. a++", "D. !a"], "D", "a=19 为非零（真），逻辑非 !a 的结果为 0。"],
+      [200, "C语言中，下面对于函数的描述，正确的是（  ）", ["A. 可以在一个函数内部定义另一个函数", "B. 函数可以返回两个值", "C. 函数参数需要至少一个", "D. 可以在函数内部调用自己"], "D", "C语言允许函数直接或间接地调用自身，即递归调用。"]
+    ];
+
+    const RAW_JUDGE_QUESTIONS = [
+      [1, "C语言不区分大小写，newValue 和 newvalue 表示同一个变量。", "错", "C语言严格区分大小写，newValue 与 newvalue 是两个不同标识符。"],
+      [2, "C语言区分大小写，Sum 与 sum 是两个不同的名字。", "对", "C语言标识符区分大小写，Sum 与 sum 的首字母不同，代表两个不同的名字。"],
+      [3, "scanf 格式控制字符串末尾加上 \\n 是推荐写法，可使输入更整齐。", "错", "scanf 格式串中的 \\n 会要求输入中额外出现空白/换行符才结束匹配，容易造成“卡住”。"],
+      [4, "表达式 'A' <= ch <= 'z' 能正确判断 ch 是否为英文字母。", "错", "先计算 'A'<=ch 得到 0 或 1，再与 'z' 比较结果恒为真；正确写法需用 && 连接上下界并区分大小写区间。"],
+      [5, "在二维数组定义时，可以省略第二维的长度。", "错", "定义二维数组时只能省略第一维（行数），第二维（列数）不可省略。"],
+      [6, "不能用非地址值给指针变量赋值，例如 p=100;。", "对", "指针变量只能接收地址值，把整数 100 直接赋给 int *p 会产生警告且解引用极危险。"],
+      [7, "表达式 1/2 与 1.0/2 的结果相同，都是 0.5。", "错", "1/2 为整数除法得 0；1.0/2 有一个操作数为浮点型，执行浮点数除法得 0.5，两者结果不同。"],
+      [8, "在 else if 链中，各分支条件的先后顺序无关紧要。", "错", "else if 链自上而下依次判断，当条件有重叠时顺序非常重要。"],
+      [9, "定义一个有返回值的函数时忘记 return，或从返回值类型为 void 的函数中返回一个值，都是错误的。", "对", "有返回值函数必须保证所有路径都 return 相应类型的值；void 函数不能有带表达式的 return。"],
+      [10, "赋值号两边的数据类型不一致时，将无法进行赋值运算。", "错", "赋值运算符两侧类型不一致时（基本数值类型间），系统会自动将右侧类型转换为左侧类型再赋值。"],
+      [11, "不允许把一个数值或字符赋予指针变量。", "对", "指针变量只能存放地址或 NULL，不能直接赋整数或字符值。"],
+      [12, "for 循环中若把表达式 1 写在 for 之前，圆括号中第一个分号不能省略。", "对", "即使省略表达式 1，分隔符分号仍须保留，如 for(; i<=n; i++)。"],
+      [13, "把 <= 写成 =<、>= 写成 =>、!= 写成 =! 都是错误的运算符写法。", "对", "双字符关系运算符的先后顺序不可颠倒，写反后编译器无法识别为合法运算符。"],
+      [14, "函数原型末尾不需要分号，而函数定义首部的右括号后面必须加分号。", "错", "恰好相反：函数原型是声明语句需以分号结尾；函数定义首部后不能加分号。"],
+      [15, "sizeof(float) 是一个整型表达式。", "对", "sizeof() 是求所占字节数的运算符，结果为无符号整型（size_t）。"],
+      [16, "C语言支持用 ** 表示乘方运算，例如 2**r 表示 2 的 r 次方。", "错", "C没有乘方运算符，2**r 是非法的；求乘方应调用 pow(2, r) 并包含 math.h。"],
+      [17, "while(1){x++;} 是无限循环语句。", "对", "条件恒为 1（真）且循环体中无跳出语句，构成无限循环。"],
+      [18, "按教材采用的 C89 语法，不能用变量作为数组长度来定义 int arr[n];。", "对", "C89 要求数组长度为整型常量表达式；变量长度数组是 C99 特性，教材按 C89 将其列为常见错误。"],
+      [19, "逻辑运算符优先级为 ! 高于 &&、&& 高于 ||，关系运算符优先级低于算术运算符。", "对", "先算算术、再算关系、然后 !、&&、||。"],
+      [20, "嵌套循环的内层与外层循环控制变量不应使用同一个变量。", "对", "内外层共用循环变量会相互干扰控制流程，产生逻辑错误。"],
+      [21, "在 switch 语句中，default 语句可以省略不写。", "对", "default 是可选项，省略后若所有 case 均不匹配则直接结束 switch。"],
+      [22, "在 if-else 结构中写成 if (a>b); ... else，会因 else 没有匹配的 if 而产生编译错误。", "对", "if 后的空语句已占用该 if 分支，else 无法与之配对，编译器报语法错误。"],
+      [23, "int m=0, n=0; 不能同时定义并初始化两个整型变量。", "错", "这是同时定义并初始化两个同类型整型变量的正确写法；真正错误的是 int m=n=0;。"],
+      [24, "在 scanf 的 %c 前加一个空格，如 scanf(\" %c\", &ch)，可以跳过前导空白字符。", "对", "格式串中的空白字符会使 scanf 消耗任意多个空白字符，从而读到下一个非空白字符。"],
+      [25, "putchar 函数只能向终端输出一个字符。", "对", "putchar(c) 每次只能向标准输出设备输出单个字符。"],
+      [26, "若函数返回值类型不是 int 且调用语句出现在函数定义之前，必须给出函数原型。", "对", "非 int 返回值的函数在调用前必须先声明原型，否则编译器按默认规则推断会导致错误。"],
+      [27, "值传递方式下，被调函数对形参的修改不会影响实参。", "对", "值传递时系统为形参另辟存储单元并复制实参的值，形参与实参相互独立。"],
+      [28, "“&”是取地址运算符。", "对", "单目运算符 & 用于获取变量在内存中的首地址。"],
+      [29, "C语言中可以把一个字符串赋给一个字符变量。", "错", "字符变量 char 只能存放单个字符，不能存放字符串。"],
+      [30, "不能在函数体内把形参变量再次定义成局部变量。", "对", "形参的作用域覆盖整个函数体，再次定义同名局部变量属于重复定义，编译报错。"],
+      [31, "C语言标识符只能由英文字母、数字和下划线组成，且不能以数字开头。", "对", "合法标识符首字符须为字母或下划线，后续可为字母、数字、下划线，且不能使用关键字。"],
+      [32, "判断浮点数 x 是否等于 1.1 时，可以直接写 if (x==1.1)。", "错", "浮点数存在表示误差，直接判等常得假；应判断 fabs(x - 1.1) 是否小于一个很小的误差阈值。"],
+      [33, "int a[2][3]={{1,2},{3,4},{5,6}}; 是正确初始化语句。", "错", "数组只有 2 行，但初始化列表提供了 3 行初值，行数越界导致编译错误。"],
+      [34, "程序开发的基本步骤依次为需求分析、设计、编写程序、调试程序。", "对", "先明确需求分析、再设计算法与结构、然后编写代码、最后编译调试验证。"],
+      [35, "/*...*/ 形式的块注释支持嵌套，例如 /*a/*b*/c*/ 是合法的。", "错", "C的块注释不能嵌套，编译器遇到第一个 */ 即认为注释结束。"],
+      [36, "用 scanf(\"%d\", &n) 读入时，数字前面的空格会被自动跳过。", "对", "用 %d 等数值格式符输入时，scanf 会自动跳过前导的空格、制表符和换行符。"],
+      [37, "数组所包含元素的个数称为数组长度。", "对", "定义数组时方括号内的常量表达式即指定数组长度（元素总个数）。"],
+      [38, "Visual C++ 6.0 中的 int 型数值在计算机中占用的字节个数是 2。", "错", "在 32/64 位环境（如 VC++ 6.0）中 int 占 4 个字节，仅在早期 16 位 Turbo C 中占 2 字节。"],
+      [39, "宏替换时会进行语法检查，且双引号字符串中与宏名相同的文本也会被替换。", "错", "宏替换只是预处理阶段的简单文本替换，不做语法检查，字符串常量中的同名文本也不被替换。"],
+      [40, "putchar(ch) 一次向屏幕输出一个字符，getchar() 一次从键盘读入一个字符。", "对", "putchar 与 getchar 是单次字符输入输出库函数，使用时需包含 stdio.h。"],
+      [41, "C编译器会把 matrix[2,3] 解释为 matrix[3]，不会认为这是编译错误，但结果错误。", "对", "方括号内 2,3 是逗号表达式，其值为 3，故 matrix[2,3] 等价于 matrix[3]。"],
+      [42, "C语言中不能直接使用 ≤、≥、≠ 等数学符号表示关系运算。", "对", "C用 <=、>=、!= 表示小于等于、大于等于、不等于。"],
+      [43, "在 int *pa, pb; 中，pa 和 pb 都是指向整型变量的指针。", "错", "星号只作用于紧跟的变量名，pa 是 int* 指针变量，pb 只是普通 int 变量。"],
+      [44, "C语言中只能逐个引用数组元素而不能一次引用整个数组。", "对", "C语言规定不能对整个数组进行整体赋值或整体输入输出（字符串 %s 除外），只能逐个引用元素。"],
+      [45, "嵌套循环的内层与外层左、右花括号必须正确配对。", "对", "花括号不配对会改变循环体的归属，导致语法或逻辑错误。"],
+      [46, "表达式 1/2 的值为 0.5。", "错", "两个整数相除执行整数除法，商截断小数部分，1/2 的结果为 0。"],
+      [47, "int a[10]={0}; 表示数组第一个元素值为 0。", "对", "【订正解析】局部初始化列表中写 {0} 时，第一个元素 a[0] 显式赋值为 0（其余元素自动补 0），该命题表述正确。", true],
+      [48, "八进制整型常量 021 的值等于十进制的 21。", "错", "以 0 开头的是八进制常量，021 = 2 × 8 + 1 = 17。"],
+      [49, "static 局部变量在离开函数后其值仍然保留，但函数外不能直接访问它。", "对", "static 局部变量存放在静态存储区，函数多次调用间保持上次的值，作用域仍在函数内。"],
+      [50, "数组名作函数实参时传递的是数组首地址，函数内可以修改实参数组元素。", "对", "数组作参数属于按地址调用，被调函数通过地址可改动原数组内容。"],
+      [51, "若函数形参为 int* 类型，调用时应传变量的地址 &a，写成 Swap(a, b) 是错误的。", "对", "形参要求地址值，传变量值会导致类型不匹配和非法内存访问。"],
+      [52, "长度为 n 的一维数组，其合法下标是 1 到 n。", "错", "数组下标从 0 开始，长度为 n 的一维数组合法下标为 0 到 n-1。"],
+      [53, "函数定义时与函数原型中给出的函数返回值类型必须一致。", "对", "原型与定义的返回值类型、参数个数和类型须完全一致。"],
+      [54, "在循环语句中，break 语句的作用是用来跳出当前一层循环的。", "对", "break 终止包含它的最内层循环或 switch 语句。"],
+      [55, "语句 str = \"secret\"; 可以把字符串常量赋给已定义的字符数组 str。", "错", "数组名不可作左值，不能用赋值运算符给字符数组整体赋值，应使用 strcpy(str, \"secret\");。"],
+      [56, "表达式 7%2 的结果是 3.5。", "错", "% 是求余运算符，7%2 的余数是 1。"],
+      [57, "printf 的格式转换字符与待输出数据的类型必须匹配，否则可能产生错误输出。", "对", "%d 对应 int、%f 对应 float/double、%c 对应 char、%s 对应字符串。"],
+      [58, "函数可以被其他函数调用，也可以被自己调用。", "对", "函数调用自己称为递归调用，是 C 语言支持的重要特性。"],
+      [59, "static 定义的静态局部变量在本次函数执行结束后值不保留。", "错", "静态局部变量存放在静态存储区，整个程序运行期间都存在，下次调用时保留上次结束时的值。"],
+      [60, "不能把 int 型变量的地址赋给 float* 型指针变量。", "对", "float *p=&i (i为int) 基类型不一致，会产生警告并导致按 float 格式错误访问 int 数据。"],
+      [61, "不同基类型的指针变量之间不能直接相互赋值，例如 int* 与 float* 之间赋值。", "对", "不同类型指针所指向对象的解释方式不同，直接赋值属类型不兼容错误。"],
+      [62, "for 语句圆括号内的两个分号不能省略。", "对", "for(表达式1; 表达式2; 表达式3) 中的两个分号是语法必需的分隔符。"],
+      [63, "数组名是地址常量，不能执行 str++ 操作使其指向字符串中的下一个字符。", "对", "数组名不是可修改的左值，不能自增自减。"],
+      [64, "int a=5, *p; p=&a; 则 p 的值为 5。", "错", "p 存放的是变量 a 的内存地址，*p 的值才是 5。"],
+      [65, "auto 动态局部变量在离开函数后其值变为随机值。", "对", "自动局部变量分配在栈上，函数返回后存储空间被释放，再次进入时未初始化则值为随机值。"],
+      [66, "C程序使用 printf、scanf 等标准输入输出库函数时，应在程序开头包含 stdio.h。", "对", "库函数的声明在对应头文件中，使用 printf/scanf 需写 #include <stdio.h>。"],
+      [67, "变量名可以用数字开头。", "错", "变量名（标识符）只能以英文字母或下划线开头。"],
+      [68, "switch 中多个 case 标签可以共用同一段语句，例如 case 9: case 10: 后跟同一输出。", "对", "有意利用 case 穿透可实现多值共享同一处理逻辑。"],
+      [69, "x = y == 5; 不是合法的C语言表达式。", "错", "== 优先级高于 =，先判断 y==5 得到 0 或 1，再赋值给 x，完全合法。"],
+      [70, "限定C表达式运算顺序只能用圆括号，不能用方括号或花括号。", "对", "方括号用于数组下标、花括号用于复合语句，改变运算顺序只能用圆括号。"],
+      [71, "在 switch 语句的每一个分支都必须用 break 语句。", "错", "break 不是必须的，缺少 break 时程序会顺序穿透执行下一个分支。"],
+      [72, "字符串只能存放在字符型数组中。", "对", "【用户指定订正】按课程期末考试及部分教材口径，C语言没有专门的字符串数据类型，字符串常量与变量通常存放在字符型数组中（以 '\\0' 结尾）；若在底层标准语义下讨论，字符串字面量也存储在静态只读数据区的无名字符数组中。", true],
+      [73, "sizeof 是C标准库中提供的一个函数，用于返回类型所占的字节数。", "错", "sizeof 是 C 语言的关键字（单目运算符），不是库函数。"],
+      [74, "C源程序经过编译后直接生成 .exe 可执行文件，不需要链接步骤。", "错", "源程序(.c)经编译生成目标文件(.obj)，还需与库函数等目标代码链接后才能生成可执行文件(.exe)。"],
+      [75, "C源程序文件的扩展名是 .exe。", "错", "C源程序文件的扩展名是 .c；.exe 是可执行文件扩展名。"],
+      [76, "表达式 1/4 + 3.85 的值是 4.1。", "错", "1/4 为整数除法得 0，0 + 3.85 = 3.85，而非 4.1。"],
+      [77, "如果字符的个数小于字符数组的长度，则只将这些字符赋值给前面的元素，其余的元素自动赋值为空字符('\\0')。", "对", "局部初始化字符数组时，未显式初始化的剩余元素自动填充 '\\0'。"],
+      [78, "一个C源程序中可以定义多个 main 函数，分别完成不同的功能。", "错", "一个可执行的 C 程序必须有且仅有一个 main 函数，它是唯一入口。"],
+      [79, "普通变量作实参时，被调函数可以通过形参直接修改主调函数中实参的值。", "错", "普通变量按值传递，形参与实参存储空间独立，形参的改变不影响实参。"],
+      [80, "switch 中去掉所有 break 后，会从匹配的 case 一路执行到 switch 结束。", "对", "switch 匹配到某个 case 后，若没有 break 中断，会继续顺序执行其后各 case 的语句直至 switch 结束。"],
+      [81, "printf(\"%d\", 3.5); 能正确输出 3。", "错", "%d 要求对应的实参为 int 型，而 3.5 是 double 型，类型不匹配属未定义行为。"],
+      [82, "C语言本身并不提供输入输出语句，但可以通过输入输出函数来实现数据的输入输出。", "对", "C语言通过调用标准库函数（如 printf/scanf）实现输入输出。"],
+      [83, "while 或 for 后忘记加大括号，会使复合语句中只有第一条语句属于循环体。", "对", "不带花括号时循环只控制紧随其后的一条语句。"],
+      [84, "函数中定义的 static 局部数组，每次调用函数时都会被重新初始化为 0。", "错", "static 局部数组只在第一次进入函数时初始化一次，之后调用保留上次的值。"],
+      [85, "printf(\"%d\", 3.14); 能正确输出 3.14。", "错", "%d 按 int 解释参数，而 3.14 是 double 型，不能正确显示 3.14。"],
+      [86, "break 和 continue 的作用完全相同，都会直接跳出整个循环。", "错", "break 退出一层循环或 switch；continue 只结束本次循环进入下一次循环。"],
+      [87, "(float)m 只把 m 的值临时转换为 float 型参与运算，并不改变变量 m 的类型和值。", "对", "强转产生一个临时结果，原变量 m 仍保持原有类型与数值。"],
+      [88, "\"A\" 是一个字符常量。", "错", "用双引号括起的 \"A\" 是字符串常量（含 'A' 和 '\\0'），'A' 才是字符常量。"],
+      [89, "for 圆括号内的三个表达式必须用分号分隔，不能用逗号分隔。", "对", "for(表达式1; 表达式2; 表达式3) 中两个分隔符是分号。"],
+      [90, "C编译程序不检查数组下标越界，越界访问会造成运行时错误。", "对", "C语言为追求运行效率不做数组边界检查，越界读写会破坏相邻内存。"],
+      [91, "void* 型指针不能直接解引用访问内存，例如 *p=100;。", "对", "void* 没有确定的基类型，须先强制转换为具体类型指针再解引用。"],
+      [92, "在C语言中，引用数组元素时，其数组下标的数据类型允许是任何类型的表达式。", "错", "数组下标必须是整型（或字符型等整数兼容类型）表达式，不能是浮点数等类型。"],
+      [93, "逗号运算符的优先级在所有运算符中最低，并具有左结合性。", "对", "逗号表达式自左向右依次求值，整个表达式的值是最后一个子表达式的值。"],
+      [94, "全局变量是在所有函数之外定义的变量，其作用域从定义处到本源文件结束。", "对", "全局变量可被其后定义的各函数访问。"],
+      [95, "若有 int a[3][2] = {{1}, {3,2}, {4,5}}; 则 a[1][1] 的值是 2。", "对", "第 0 行 {1,0}，第 1 行 {3,2}，第 2 行 {4,5}，故 a[1][1] = 2。"],
+      [96, "while 的条件一开始就为假时，循环体一次也不执行。", "对", "while 是“先判断、后执行”的当型循环。"],
+      [97, "if(a=b) 与 if(a==b) 的作用完全相同，都是判断 a 与 b 是否相等。", "错", "a=b 是赋值表达式，而 a==b 才是判等。"],
+      [98, "C语言允许在一个函数体内定义另一个函数，以实现函数嵌套定义。", "错", "C不允许函数嵌套定义，但允许函数嵌套调用。"],
+      [99, "C语言中，执行表达式 (*p)++ 后 p 的指向改变了。", "错", "(*p)++ 修改的是指针 p 所指向变量的值，p 本身保存的地址未变。"],
+      [100, "puts() 函数用来输入字符串。", "错", "puts() 用于向屏幕输出字符串并自动换行，gets()/fgets() 用于输入字符串。"],
+      [101, "强制类型转换 (double)5 的值是 5.0。", "对", "(double)5 把整数 5 临时转换为 double 型，其值为 5.0。"],
+      [102, "scanf(\"%8.2f\", &c); 可以限定输入实数最多 8 位并保留 2 位小数。", "错", "scanf 可指定最大域宽（如 %8f），但不能规定小数精度。"],
+      [103, "预处理命令 #include 是一条语句，末尾必须加分号。", "错", "#include 是编译预处理指令而非 C 语句，行末不能加分号。"],
+      [104, "do...while 的条件圆括号后面要写一个分号。", "对", "do-while 语句的语法形式为 do 循环体 while(条件);。"],
+      [105, "循环体内的累加变量和累乘变量不必预先赋初值，编译器会自动把它们置为 0。", "错", "自动局部变量未初始化时内容为随机值，必须先赋初值（累加置0，累乘置1）。"],
+      [106, "printf(\"Input a:); 缺少格式字符串的右双引号，会导致编译错误。", "对", "格式控制字符串必须用一对双引号括起来。"],
+      [107, "语句 int a[10]={6,7,8,9,10}; 是将 5 个初值依次赋给 a[1] 至 a[5]。", "错", "数组下标从 0 开始，5 个初值依次赋给 a[0] 至 a[4]，其余补 0。"],
+      [108, "若有定义：int a[][3]={1,2,3,4,5,6}; 则数组第一维的大小是 2。", "对", "共 6 个元素，每行 3 列，6 / 3 = 2 行。"],
+      [109, "sin(30) 计算的是 30 度角的正弦值。", "错", "C标准数学函数的角度参数单位是弧度而非角度（30度需写 sin(30 * 3.1415926 / 180)）。"],
+      [110, "char a[10]=\"china\"; 是正确的赋值语句。", "错", "【订正解析】严格按期末概念辨析标准，这是“定义数组时的初始化（声明语句）”，而非赋值语句（数组不能使用赋值运算符整体赋值）。", true],
+      [111, "int a[10]={1,2,3}; 表示只初始化前 3 个元素，后 7 个元素值不确定。", "错", "局部初始化数组时，未指定初值的后 7 个元素自动初始化为 0。"],
+      [112, "表达式 1/2 + 1/2 的值是 1。", "错", "1 和 2 均为 int 型，1/2 按整数除法得 0，故 0 + 0 = 0。"],
+      [113, "void Fun(double x, y) 中省略了 y 的类型，编译器会默认 y 也是 double 型。", "错", "C语言不允许省略形参类型，每个形参都必须独立声明类型，应写为 void Fun(double x, double y)。"],
+      [114, "scanf(\"%d\", a); 与 scanf(\"%d\", &a); 的作用完全相同。", "错", "scanf 需要变量的地址才能写入数据，普通整型变量必须写 &a。"],
+      [115, "用 scanf(\"%d%d\", &a, &b) 输入时应以空白字符分隔；输入 2,3 不能正确读入两个数。", "对", "格式串中 %d%d 之间没有逗号，输入数据须用空格、Tab 或回车分隔。"],
+      [116, "设 j 和 k 都是 int 类型，则 for 循环语句 for(j=0, k=-1; k=1; j++, k++) printf(\"**\\n\"); 是无限循环语句。", "对", "循环条件 k=1 是赋值表达式，每次判断都将 k 置为 1（真），导致死循环。"],
+      [117, "\"a\" 与 'a' 在计算机内存中占据的字节数是一样的。", "错", "\"a\" 是字符串占 2 字节（含 '\\0'），'a' 是字符占 1 字节。"],
+      [118, "代数式 4ac 在C语言中可以直接写成 4ac，不必写出乘号。", "错", "C表达式中乘号 * 不能省略，必须写成 4*a*c。"],
+      [119, "exit(0) 表示程序正常终止，exit(非0) 通常表示程序出错后退出。", "对", "exit(code) 终止整个程序执行，约定 code 为 0 表示正常退出。"],
+      [120, "一条 printf 可以同时输出多个变量的值。", "对", "printf 的格式控制串中可以写多个格式符，输出项与格式符一一对应。"],
+      [121, "二维数组元素不能写成 matrix(2,3)，也不能写成 matrix[2,3]。", "对", "二维数组须分别用两对方括号写为 matrix[2][3]。"],
+      [122, "赋值运算符的左边既可以是变量，也可以是常量或算术表达式。", "错", "赋值号左边必须是可写的左值（通常是变量），常量和表达式不能被赋值。"],
+      [123, "while (i<=n); 之后紧跟的语句构成循环体，会被反复执行。", "错", "while 条件后的分号使循环体成为空语句，紧跟的语句不在循环体内。"],
+      [124, "if(表达式) 中的表达式必须是关系表达式。", "错", "if 括号内可以是任意数值、关系、逻辑或赋值表达式，非 0 即真。"],
+      [125, "函数原型末尾的分号可以省略。", "错", "函数原型是一条声明语句，末尾必须写分号。"],
+      [126, "3.5 % 0.5 是合法的表达式。", "错", "求余运算符 % 的两个操作数必须为整型。"],
+      [127, "在不同的函数中可以使用相同名字的变量。", "对", "不同函数中的局部变量各自拥有独立的作用域与内存空间，互不干扰。"],
+      [128, "多维数组作函数形参时只能省略第一维长度，后面各维的长度必须给出。", "对", "编译器需根据后续各维长度计算元素地址偏移。"],
+      [129, "while 循环语句的循环体至少执行一次。", "错", "while 先判断条件，初始条件为假时循环体执行 0 次；do-while 才至少执行一次。"],
+      [130, "getchar 函数的功能是接收从键盘输入的一串字符。", "错", "getchar() 每次只能读取单个字符。"],
+      [131, "数组元素也可以用圆括号引用，例如 arr(5) 与 arr[5] 完全等价。", "错", "数组元素必须用方括号引用，圆括号用于函数调用。"],
+      [132, "if 的条件必须用圆括号括起来。", "对", "C语言规定 if 后必须用一对圆括号括起条件表达式。"],
+      [133, "printf 函数是一个标准库函数，它的函数原型在头文件 \"stdio.h\" 中。", "对", "stdio.h 声明了标准输入输出库函数的原型。"],
+      [134, "C程序总是从源文件的第一条语句开始执行，因此 main 函数必须写在整个文件的最前面。", "错", "C程序总是从 main 函数开始执行，与 main 函数在源文件中的位置无关。"],
+      [135, "strcat(s1, s2) 函数是将字符串 s1 复制到字符串 s2 中。", "错", "strcat(s1, s2) 是将 s2 连接到 s1 的末尾；复制字符串使用 strcpy。"],
+      [136, "定义 int n=3.5; 后，变量 n 中存放的是实数 3.5。", "错", "整型变量无法存放小数部分，n 只得到整数 3。"],
+      [137, "数组中的每个数组元素类型可以不相同。", "错", "数组是相同数据类型元素的有序集合，所有元素类型必须一致。"],
+      [138, "一个变量的地址称为该变量的指针。", "对", "地址即指针，存放地址的变量叫指针变量。"],
+      [139, "do-while 语句中 while(条件) 后面不需要写分号。", "错", "do-while 语法规定 while(条件) 之后必须加分号。"],
+      [140, "for 循环是先执行循环体，后判断条件。", "错", "for 循环先判断表达式 2（条件），为真才执行循环体。"],
+      [141, "用一对单引号把多个字符括起来，如 'abc'，是合法的字符常量。", "错", "单引号只能括住一个字符；字符串应使用双引号。"],
+      [142, "C语言本身不提供输入输出语句，输入输出功能通过调用库函数实现。", "对", "printf、scanf、getchar、putchar 等都是 stdio.h 中提供的标准库函数。"],
+      [143, "函数调用时实参数组名后不能带空方括号，如 FindMax(score[], n) 是错误的。", "对", "函数调用写数组名即可（FindMax(score, n)），空方括号只允许出现在形参声明或定义中。"],
+      [144, "若 a 为 int 型，scanf(\"%f\", &a); 会因格式符与变量类型不一致而产生运行时错误。", "对", "%f 要求 float 型变量地址，传入 int 变量地址会按 float 格式写入，属错误用法。"],
+      [145, "在 for 循环中，不能通过 break 语句跳出循环。", "错", "for、while、do-while 循环均可使用 break 提前跳出。"],
+      [146, "switch 语句中 case 分支即使漏写 break，也只执行匹配的那一个分支。", "错", "没有 break 时会继续顺序执行后面所有 case 的语句（case 穿透）。"],
+      [147, "在循环体内使用 break 语句或 continue 语句的作用相同。", "错", "break 终止整个本层循环，continue 仅跳过本次循环剩余语句进入下一轮。"],
+      [148, "使用标准数学函数要包含 math.h，使用断言 assert() 要包含 assert.h。", "对", "不同的标准库函数需要包含对应的头文件。"],
+      [149, "case 与其后的常量之间必须有空格，写成 case9: 是错误的。", "对", "case 是关键字，与常量表达式之间需用空格分隔，case9 会被当作一个标识符。"],
+      [150, "C允许变量不先定义就直接使用，编译器会自动推断出它的类型。", "错", "C要求变量先定义后使用，未定义就使用属编译错误。"],
+      [151, "变量被定义后它不仅有一个确定的地址值，而且还会有一个确定的本身值。", "对", "变量分配内存后即有确定地址，内存单元中总有一个二进制位模式表示当前值（未初始化时为随机值）。"],
+      [152, "int m=n=0; 可以在定义变量 m、n 的同时把两者都初始化为 0。", "错", "定义时不能对多个变量连续赋初值，正确写法为 int m=0, n=0;。"],
+      [153, "printf 函数中用到格式符 %5s，如果输出字符串长度小于 5，则右边补空格。", "错", "%5s 默认右对齐，不足 5 位时在左边补空格；%-5s 才是左对齐右边补空格。"],
+      [154, "sinx 是调用标准正弦函数 sin 的正确写法。", "错", "函数调用必须用圆括号括住参数，正确写法为 sin(x)。"],
+      [155, "数组下标用中括号表示也可以用其他符号。", "错", "C语言中数组下标运算符只能使用方括号 []。"],
+      [156, "若有定义 int a[10]; 则数组第二个元素的地址可表示为 &a[2]。", "错", "数组下标从 0 开始，第二个元素是 a[1]，其地址为 &a[1]。"],
+      [157, "任何递归函数都必须至少有一个基线情况，且一般情况必须最终能简化为基线情况。", "对", "缺少基线情况或不能收敛到基线情况会导致无限递归，最终栈溢出。"],
+      [158, "指针变量定义后即使不初始化也能直接使用，系统会自动把它置为 NULL。", "错", "未初始化的局部指针变量内容是随机值（野指针），不会自动变为 NULL。"],
+      [159, "main 里写 return 0; 表示程序正常结束。", "对", "return 0; 约定表示程序正常结束，非 0 值通常表示异常结束。"],
+      [160, "char str[6] = \"secret\"; 能完整存放字符串 \"secret\" 及其结束符 '\\0'。", "错", "\"secret\" 含 6 个字符，另需 1 字节存放 '\\0'，数组长度至少为 7；str[6] 空间不足。"],
+      [161, "else 语句可以独立出现。", "错", "else 必须与前面最近的未配对 if 结合使用，不能单独存在。"],
+      [162, "有数组定义 int a[2][2]={{1},{2,3}}; 则 a[0][1] 的值为 0。", "对", "第 0 行只初始化了 a[0][0]=1，未初始化的 a[0][1] 自动补 0。"],
+      [163, "当累加的前后项之间存在递推关系时，可以利用前项计算后项，不必每次从头求通项。", "对", "如 Fibonacci 数列或阶乘求和，用前项递推后项可减少重复计算。"],
+      [164, "for 循环体语句中，可以包含多条语句，但要用花括号括起来。", "对", "多条语句组成复合语句必须使用花括号 {} 括起。"],
+      [165, "#define PI = 3.14159; 是规范的宏定义写法。", "错", "宏定义格式为 #define 宏名 替换文本，不能有等号、行末也不能加分号。"],
+      [166, "循环体中若没有改变循环控制条件的操作，可能形成死循环。", "对", "循环条件始终为真且无退出语句时，循环永远无法结束。"],
+      [167, "用 %c 读取字符时会自动跳过空格、回车等空白字符。", "错", "%c 不跳过任何字符，空白字符同样被当作有效输入。"],
+      [168, "实型常量必须带小数点或指数部分，.98 和 3.45e6 都是合法的实型常量。", "对", "十进制小数形式必须有小数点（整数部分为0可省），指数形式用 e/E 表示以 10 为底的指数。"],
+      [169, "不能用赋值语句给已定义的数组整体赋值，如 arr={1,2,3}; 是非法的。", "对", "数组名是地址常量不能作左值，只能在定义时初始化。"],
+      [170, "累加求和变量的初值通常设为 1，累乘求积变量的初值通常设为 0。", "错", "累加器初值通常为 0、累乘器初值通常为 1，写反会导致结果错误。"],
+      [171, "用 printf 函数输出一个字符串时，格式字符为 %s，输出项可以是此字符串或存放此字符串的数组的数组名。", "对", "%s 对应字符指针或字符数组首地址。"],
+      [172, "printf 误写成 print 这样的拼写错误，在编译阶段就会被编译器发现并报错。", "错", "函数名拼写错误（在C89隐式声明下）要到链接阶段查找库函数时才被发现，属链接错误。"],
+      [173, "数组定义初始化时，初值的个数必须等于数组元素的个数。", "错", "初值个数可以少于数组元素个数，剩余元素自动初始化为 0。"],
+      [174, "do-while 语句循环体至少执行一次。", "对", "do-while 先执行循环体后判断条件，至少执行一次。"],
+      [175, "for(i=1; i<=n; i++); 之后紧跟的语句会被重复执行 n 次。", "错", "for 后的分号是空循环体，后面的语句仅在循环结束后执行一次。"],
+      [176, "for 循环条件第一次为假时循环体一次也不执行，而 do-while 循环体至少执行一次。", "对", "for 与 while 在循环顶部测试条件，do-while 在循环底部测试条件。"],
+      [177, "代数式 (2 ln x cos x) / (3x)，正确的C语言表达式是 2*log(x)*cos(x)/(3*x)。", "对", "自然对数 ln x 在 math.h 中为 log(x)，分母 3x 需加括号写为 (3*x)。"],
+      [178, "getchar() 函数的作用是接收从键盘输入的字符。", "对", "getchar() 从标准输入缓冲区读取下一个字符并返回其 ASCII 码。"],
+      [179, "指针就是地址，地址就是指针，两者是完全等同的概念。", "错", "地址是内存单元的编号（常量概念），而指针变量是专门存放地址值的变量（严格区分指针与指针变量）。"],
+      [180, "用 scanf(\"%s\", &a) 读取字符串时，在数组名前面加取地址符 & 是错误的。", "对", "数组名本身即代表首地址，应写 scanf(\"%s\", a);。"],
+      [181, "break 只能用在循环里，不能用在 switch 里。", "错", "break 既可用于循环提前结束循环，也可用于 switch 语句跳出 switch。"],
+      [182, "定义数组时提供的初值个数不能多于数组元素的个数。", "对", "初值个数超出数组长度属于编译错误。"],
+      [183, "变量的两个值：本身值和地址值都是可以改变的。", "错", "变量的值可以修改，但变量一旦分配内存，其地址值在生命周期内固定不变。"],
+      [184, "float(m)/2 是把变量 m 强制转换为 float 型的正确写法。", "错", "强制类型转换的格式为 (类型名)表达式，正确写法是 (float)m/2。"],
+      [185, "C语言区分大小写，Main 与 main 是两个不同的标识符。", "对", "C标识符区分大小写，main 函数名必须全小写。"],
+      [186, "两指针变量的相加运算是没有意义的。", "对", "两个内存地址相加没有物理意义（C语言禁止两指针相加，但允许同数组指针相减求元素距离）。"],
+      [187, "指数形式的实型常量 1e 是合法的，表示 1 的 1 次方。", "错", "e 的右边指数部分必须是整数且不能省略，1e 属于非法实型常量。"],
+      [188, "int、return 等C语言关键字不能用作用户自定义标识符。", "对", "关键字是 C 语言预先规定具有特殊含义的单词，不能作为标识符。"],
+      [189, "switch 的 case 后只能是整型常量表达式，不能写成区间或含关系运算符的表达式。", "对", "case 后必须是整型常量，区间判断应使用 if-else。"],
+      [190, "C语言中所有运算符都是左结合的，赋值运算符也不例外。", "错", "算术运算符左结合，但单目、条件、赋值运算符是右结合。"],
+      [191, "char 类型可以参与算术运算（本质是小整数）。", "对", "char 型变量存放的是字符的 ASCII 码值，本质为 1 字节整数，可参与加减等算术运算。"],
+      [192, "十六进制整型常量 0x11 的值等于十进制的 11。", "错", "以 0x 开头的是十六进制常量，0x11 = 1 × 16 + 1 = 17。"],
+      [193, "函数调用和定义时都要明确参数和返回值的类型，实参与形参的数目和类型必须一致。", "对", "函数原型声明与调用必须保持签名一致。"],
+      [194, "printf 中 %.2f 表示保留 2 位小数，%5.2f 表示最小域宽为 5 且保留 2 位小数。", "对", "格式说明 %m.nf 中 m 指定最小输出宽度，n 指定小数位数。"],
+      [195, "C表达式可以像数学公式那样把分母写在分数线下方，不必都排版在同一行。", "错", "C表达式必须线性写在同一行上，如 (a+b)/(c+d)。"],
+      [196, "八进制常量 08 是合法的整型常量。", "错", "以 0 开头按八进制解释，而 8 不是八进制允许的数字（0~7），故 08 非法。"],
+      [197, "if 或 else 子句需要执行多条语句时，必须用一对花括号 {} 括成复合语句。", "对", "未加花括号时 if/else 只控制紧随其后的一条语句。"],
+      [198, "关系运算符 ==、<= 可以写成 = =、<=，编译器都能正确识别。", "错", "双字符关系运算符中间不能插入空格，= =、< = 会导致编译错误。"],
+      [199, "if (a>b); 之后紧跟的语句只有在 a>b 成立时才会执行。", "错", "if 条件后的分号构成空语句，成为 if 的分支；后面的语句总会执行。"],
+      [200, "4ab 是一个合法的C语言标识符。", "错", "标识符不能以数字开头。"]
+    ];
+
+    // 构建统一标准题库数组 (共 400 题)
+    const ALL_QUESTIONS = [
+      ...RAW_CHOICE_QUESTIONS.map(item => ({
+        uid: item[0], // 全局唯一 ID: 1 ~ 200
+        displayNum: item[0], // 原卷题号: 1 ~ 200
+        type: 'choice',
+        stem: item[1],
+        options: item[2],
+        answer: item[3],
+        explanation: item[4],
+        isSpecial: Boolean(item[5])
+      })),
+      ...RAW_JUDGE_QUESTIONS.map(item => ({
+        uid: 200 + item[0], // 全局唯一 ID: 201 ~ 400
+        displayNum: item[0], // 原卷题号: 1 ~ 200
+        type: 'judge',
+        stem: item[1],
+        options: ["对（正确 / True）", "错（错误 / False）"],
+        answer: item[2], // '对' 或 '错'
+        explanation: item[3],
+        isSpecial: Boolean(item[4])
+      }))
+    ];
+
+    /**
+     * =========================================================================
+     * 应用状态管理与持久化
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'c_quiz_2026_state_v1';
+
+    let state = {
+      mode: 'practice',      // 'practice' | 'study' | 'exam'
+      filter: 'all',         // 'all' | 'choice' | 'judge' | 'special' | 'wrong' | 'fav'
+      search: '',
+      currentIndex: 0,       // 在 filteredQuestions 中的索引
+      userAnswers: {},       // { [uid]: 'A' | 'B' | 'C' | 'D' | '对' | '错' }
+      wrongSet: [],          // [uid, ...]
+      favSet: [],            // [uid, ...]
+      theme: 'light',
+      // 模拟考专属状态
+      examQuestions: [],     // [uid, ...]
+      examAnswers: {},       // { [uid]: answer }
+      examSubmitted: false,
+      examSecondsLeft: 45 * 60,
+      examTimerId: null
+    };
+
+    // 加载本地持久化记录
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          state.userAnswers = saved.userAnswers || {};
+          state.wrongSet = saved.wrongSet || [];
+          state.favSet = saved.favSet || [];
+          state.theme = saved.theme || 'light';
+        }
+      } catch (e) {
+        console.warn('读取本地进度失败', e);
+      }
+      applyTheme(state.theme);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userAnswers: state.userAnswers,
+          wrongSet: state.wrongSet,
+          favSet: state.favSet,
+          theme: state.theme
+        }));
+      } catch (e) {
+        console.warn('保存本地进度失败', e);
+      }
+    }
+
+    // 主题切换
+    function applyTheme(theme) {
+      state.theme = theme;
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      saveState();
+    }
+
+    // Toast 提示
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    }
+
+    // 获取当前筛选后的题目列表
+    function getFilteredQuestions() {
+      if (state.mode === 'exam') {
+        return state.examQuestions.map(uid => ALL_QUESTIONS.find(q => q.uid === uid));
+      }
+      return ALL_QUESTIONS.filter(q => {
+        if (state.filter === 'choice' && q.type !== 'choice') return false;
+        if (state.filter === 'judge' && q.type !== 'judge') return false;
+        if (state.filter === 'special' && !q.isSpecial) return false;
+        if (state.filter === 'wrong' && !state.wrongSet.includes(q.uid)) return false;
+        if (state.filter === 'fav' && !state.favSet.includes(q.uid)) return false;
+
+        if (state.search.trim()) {
+          const kw = state.search.trim().toLowerCase();
+          const matchNum = String(q.displayNum) === kw || String(q.uid) === kw;
+          const matchStem = q.stem.toLowerCase().includes(kw);
+          const matchExp = q.explanation.toLowerCase().includes(kw);
+          return matchNum || matchStem || matchExp;
+        }
+        return true;
+      });
+    }
+
+    // 安全转义 HTML 并美化题干中的代码块
+    function formatStemHTML(rawText) {
+      const escaped = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const lines = escaped.split('\n');
+      if (lines.length > 1) {
+        const title = lines[0];
+        const codeBlock = lines.slice(1).join('\n');
+        return `<div>${title}</div><pre class="mt-3 p-3.5 rounded-xl bg-slate-900 dark:bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-slate-700/60 shadow-inner">${codeBlock}</pre>`;
+      }
+      return escaped;
+    }
+
+    /**
+     * =========================================================================
+     * 视图渲染引擎
+     * =========================================================================
+     */
+    function updateHeaderStats() {
+      const total = ALL_QUESTIONS.length;
+      const answeredUids = Object.keys(state.userAnswers).map(Number);
+      const answeredCount = answeredUids.length;
+      let correctCount = 0;
+      answeredUids.forEach(uid => {
+        const q = ALL_QUESTIONS.find(item => item.uid === uid);
+        if (q && state.userAnswers[uid] === q.answer) {
+          correctCount++;
+        }
+      });
+
+      const accuracy = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
+      const score = (correctCount * 0.5).toFixed(1);
+      const pct = Math.round((answeredCount / total) * 100);
+
+      document.getElementById('statProgress').textContent = `${answeredCount}/${total}`;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('statScore').textContent = `${score} / 200`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('wrongCountBadge').textContent = state.wrongSet.length;
+      document.getElementById('favCountBadge').textContent = state.favSet.length;
+    }
+
+    function renderMatrix() {
+      const list = getFilteredQuestions();
+      const grid = document.getElementById('matrixGrid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-5 py-8 text-center text-xs text-slate-400">当前筛选条件下暂无题目</div>`;
+        return;
+      }
+
+      const answersMap = state.mode === 'exam' ? state.examAnswers : state.userAnswers;
+
+      list.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        const isCurrent = idx === state.currentIndex;
+        const userAns = answersMap[q.uid];
+        const isFav = state.favSet.includes(q.uid);
+
+        let bgClass = 'bg-morandi-50/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-morandi-200/70 dark:border-slate-700 hover:bg-morandi-100 dark:hover:bg-slate-700';
+
+        if (userAns !== undefined) {
+          if (state.mode === 'exam' && !state.examSubmitted) {
+            bgClass = 'bg-morandi-500 text-white border-morandi-600 font-semibold';
+          } else if (userAns === q.answer) {
+            bgClass = 'bg-emerald-500 text-white border-emerald-600 font-semibold';
+          } else {
+            bgClass = 'bg-rose-500 text-white border-rose-600 font-semibold';
+          }
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-morandi-600 dark:ring-morandi-400 ring-offset-1 dark:ring-offset-slate-900 scale-105 z-10' : '';
+
+        btn.className = `relative h-8 rounded-lg border text-xs font-mono transition flex items-center justify-center ${bgClass} ${ringClass}`;
+        // 全部题库下判断题显示 P1~P200 以便清晰区分，单独看判断题时显示 1~200
+        const label = (state.filter === 'all' && q.type === 'judge') ? `判${q.displayNum}` : q.displayNum;
+        btn.textContent = label;
+
+        if (isFav) {
+          const star = document.createElement('span');
+          star.className = 'absolute -top-1 -right-0.5 text-[10px] text-amber-400 drop-shadow-xs';
+          star.textContent = '★';
+          btn.appendChild(star);
+        }
+
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          renderAll();
+          closeMobileDrawer();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderQuestionCard() {
+      const list = getFilteredQuestions();
+      const card = document.getElementById('questionCard');
+
+      if (list.length === 0) {
+        document.getElementById('qTypeBadge').textContent = '提示';
+        document.getElementById('qNumberLabel').textContent = '0 / 0';
+        document.getElementById('qSpecialTag').classList.add('hidden');
+        document.getElementById('qStem').innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">没有找到匹配的题目，请切换左侧分类或清空搜索关键词。</div>`;
+        document.getElementById('optionsContainer').innerHTML = '';
+        document.getElementById('explanationBox').classList.add('hidden');
+        document.getElementById('prevBtn').disabled = true;
+        document.getElementById('nextBtn').disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= list.length) state.currentIndex = list.length - 1;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = list[state.currentIndex];
+      const answersMap = state.mode === 'exam' ? state.examAnswers : state.userAnswers;
+      const userAns = answersMap[q.uid];
+
+      // 徽章与题号
+      const typeBadge = document.getElementById('qTypeBadge');
+      if (q.type === 'choice') {
+        typeBadge.textContent = '单项选择题';
+        typeBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-morandi-100 text-morandi-700 dark:bg-morandi-900/70 dark:text-morandi-300';
+      } else {
+        typeBadge.textContent = '判断题';
+        typeBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300';
+      }
+
+      document.getElementById('qNumberLabel').textContent =
+        `${q.type === 'choice' ? '单选' : '判断'}第 ${q.displayNum} 题（当前列表 ${state.currentIndex + 1}/${list.length}）`;
+
+      const specialTag = document.getElementById('qSpecialTag');
+      if (q.isSpecial) {
+        specialTag.classList.remove('hidden');
+      } else {
+        specialTag.classList.add('hidden');
+      }
+
+      // 收藏按钮状态
+      const isFav = state.favSet.includes(q.uid);
+      const favBtn = document.getElementById('favToggleBtn');
+      document.getElementById('favStarIcon').textContent = isFav ? '★' : '☆';
+      document.getElementById('favBtnText').textContent = isFav ? '已收藏' : '收藏本题';
+      if (isFav) {
+        favBtn.classList.add('border-amber-300', 'bg-amber-50', 'text-amber-700', 'dark:bg-amber-950/40', 'dark:text-amber-300', 'dark:border-amber-700');
+      } else {
+        favBtn.classList.remove('border-amber-300', 'bg-amber-50', 'text-amber-700', 'dark:bg-amber-950/40', 'dark:text-amber-300', 'dark:border-amber-700');
+      }
+
+      // 题干
+      document.getElementById('qStem').innerHTML = formatStemHTML(q.stem);
+
+      // 选项渲染
+      const optContainer = document.getElementById('optionsContainer');
+      optContainer.innerHTML = '';
+
+      const revealAnswer = (state.mode === 'study') ||
+                           (state.mode === 'practice' && userAns !== undefined) ||
+                           (state.mode === 'exam' && state.examSubmitted);
+
+      q.options.forEach((optText, i) => {
+        const optKey = q.type === 'choice' ? ['A', 'B', 'C', 'D'][i] : (i === 0 ? '对' : '错');
+        const isSelected = userAns === optKey;
+        const isCorrect = q.answer === optKey;
+
+        const btn = document.createElement('button');
+        let styleClass = 'border-morandi-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-morandi-400 hover:bg-morandi-50/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200';
+        let badgeClass = 'bg-morandi-100 dark:bg-slate-700 text-morandi-700 dark:text-slate-200';
+        let statusIcon = '';
+
+        if (state.mode === 'exam' && !state.examSubmitted) {
+          if (isSelected) {
+            styleClass = 'border-morandi-600 bg-morandi-50 dark:bg-morandi-900/40 text-morandi-900 dark:text-white ring-1 ring-morandi-500';
+            badgeClass = 'bg-morandi-600 text-white';
+          }
+        } else if (revealAnswer) {
+          if (isCorrect) {
+            styleClass = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
+            badgeClass = 'bg-emerald-500 text-white';
+            statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓ 正确答案</span>';
+          } else if (isSelected && !isCorrect) {
+            styleClass = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+            badgeClass = 'bg-rose-500 text-white';
+            statusIcon = '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold text-sm">✕ 你的选择</span>';
+          }
+        }
+
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all duration-150 flex items-center gap-3.5 cursor-pointer ${styleClass}`;
+
+        const displayOpt = q.type === 'choice' ? optText.replace(/^[A-D]\.\s*/, '') : optText;
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 transition ${badgeClass}">
+            ${optKey}
+          </span>
+          <span class="text-sm sm:text-base font-medium leading-snug break-all">${displayOpt}</span>
+          ${statusIcon}
+        `;
+
+        btn.onclick = () => handleSelectOption(q, optKey);
+        optContainer.appendChild(btn);
+      });
+
+      // 解析框渲染
+      const expBox = document.getElementById('explanationBox');
+      if (revealAnswer) {
+        expBox.classList.remove('hidden');
+        document.getElementById('standardAnswerText').textContent = q.answer;
+        document.getElementById('explanationText').textContent = q.explanation;
+
+        const statusBadge = document.getElementById('resultStatusBadge');
+        const removeWrongBtn = document.getElementById('removeWrongBtn');
+
+        if (state.mode === 'study') {
+          statusBadge.textContent = '背题速览';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-morandi-200 dark:bg-morandi-800 text-morandi-800 dark:text-morandi-200';
+          removeWrongBtn.classList.add('hidden');
+        } else if (userAns === undefined) {
+          statusBadge.textContent = '未作答';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+          removeWrongBtn.classList.add('hidden');
+        } else if (userAns === q.answer) {
+          statusBadge.textContent = '回答正确';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-white';
+          if (state.wrongSet.includes(q.uid)) {
+            removeWrongBtn.classList.remove('hidden');
+          } else {
+            removeWrongBtn.classList.add('hidden');
+          }
+        } else {
+          statusBadge.textContent = `回答错误（你选了 ${userAns}）`;
+          statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-500 text-white';
+          removeWrongBtn.classList.add('hidden');
+        }
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // 翻页按钮状态
+      document.getElementById('prevBtn').disabled = state.currentIndex <= 0;
+      document.getElementById('nextBtn').disabled = state.currentIndex >= list.length - 1;
+    }
+
+    function renderAll() {
+      updateHeaderStats();
+      renderMatrix();
+      renderQuestionCard();
+    }
+
+    /**
+     * =========================================================================
+     * 交互事件处理
+     * =========================================================================
+     */
+    function handleSelectOption(q, optKey) {
+      if (state.mode === 'study') {
+        showToast('当前为背题模式，直接展示标准答案');
+        return;
+      }
+
+      if (state.mode === 'exam') {
+        if (state.examSubmitted) {
+          showToast('已交卷，不能修改答案');
+          return;
+        }
+        state.examAnswers[q.uid] = optKey;
+        renderAll();
+        // 模拟考自动跳转下一题
+        const list = getFilteredQuestions();
+        if (state.currentIndex < list.length - 1) {
+          setTimeout(() => {
+            state.currentIndex++;
+            renderAll();
+          }, 220);
+        }
+        return;
+      }
+
+      // 普通刷题模式
+      state.userAnswers[q.uid] = optKey;
+      if (optKey !== q.answer) {
+        if (!state.wrongSet.includes(q.uid)) {
+          state.wrongSet.push(q.uid);
+        }
+      } else if (state.filter === 'wrong') {
+        // 错题本重练答对提示
+        showToast('答对了！可点击解析右上角移出错题本');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    // 启动模拟考试
+    function startMockExam() {
+      clearInterval(state.examTimerId);
+      // 随机抽取 30 道单选 + 20 道判断 = 50 题（每题2分，满分100分）
+      const choices = [...ALL_QUESTIONS.filter(q => q.type === 'choice')].sort(() => Math.random() - 0.5).slice(0, 30);
+      const judges = [...ALL_QUESTIONS.filter(q => q.type === 'judge')].sort(() => Math.random() - 0.5).slice(0, 20);
+
+      state.examQuestions = [...choices, ...judges].map(q => q.uid);
+      state.examAnswers = {};
+      state.examSubmitted = false;
+      state.examSecondsLeft = 45 * 60;
+      state.currentIndex = 0;
+
+      document.getElementById('examBanner').classList.remove('hidden');
+      document.getElementById('examResultCard').classList.add('hidden');
+      document.getElementById('submitExamBtn').classList.remove('hidden');
+
+      updateExamTimerDisplay();
+      state.examTimerId = setInterval(() => {
+        state.examSecondsLeft--;
+        updateExamTimerDisplay();
+        if (state.examSecondsLeft <= 0) {
+          submitMockExam();
+        }
+      }, 1000);
+
+      renderAll();
+    }
+
+    function updateExamTimerDisplay() {
+      const m = String(Math.floor(state.examSecondsLeft / 60)).padStart(2, '0');
+      const s = String(state.examSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('examTimer').textContent = `${m}:${s}`;
+    }
+
+    function submitMockExam() {
+      clearInterval(state.examTimerId);
+      state.examSubmitted = true;
+      document.getElementById('submitExamBtn').classList.add('hidden');
+
+      let correct = 0;
+      state.examQuestions.forEach(uid => {
+        const q = ALL_QUESTIONS.find(item => item.uid === uid);
+        const ans = state.examAnswers[uid];
+        if (ans === q.answer) {
+          correct++;
+        } else if (ans !== undefined) {
+          // 错题自动加入错题本
+          if (!state.wrongSet.includes(uid)) state.wrongSet.push(uid);
+        }
+      });
+      saveState();
+
+      const score = correct * 2;
+      const usedSeconds = 45 * 60 - state.examSecondsLeft;
+      const usedMin = Math.floor(usedSeconds / 60);
+      const usedSec = usedSeconds % 60;
+
+      document.getElementById('examFinalScore').textContent = score;
+      document.getElementById('examCorrectNum').textContent = `${correct}/50`;
+      document.getElementById('examTimeUsed').textContent = `用时：${usedMin}分${usedSec}秒`;
+      document.getElementById('examGradeTitle').textContent =
+        score >= 90 ? '🎉 优秀！期末稳操胜券！' :
+        score >= 60 ? '👍 及格通过！继续巩固错题！' : '💪 继续加油，重点复习错题本！';
+
+      document.getElementById('examResultCard').classList.remove('hidden');
+      state.currentIndex = 0;
+      renderAll();
+    }
+
+    // 绑定所有 DOM 事件
+    function bindEvents() {
+      // 主题切换
+      document.getElementById('themeToggle').onclick = () => {
+        applyTheme(state.theme === 'light' ? 'dark' : 'light');
+      };
+
+      // 模式切换
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.onclick = () => {
+          const targetMode = btn.dataset.mode;
+          if (targetMode === state.mode) return;
+
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            b.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-morandi-700';
+          });
+          btn.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-morandi-700 dark:text-white shadow-sm';
+
+          state.mode = targetMode;
+          if (targetMode === 'exam') {
+            startMockExam();
+          } else {
+            clearInterval(state.examTimerId);
+            document.getElementById('examBanner').classList.add('hidden');
+            document.getElementById('examResultCard').classList.add('hidden');
+            state.currentIndex = 0;
+            renderAll();
+          }
+        };
+      });
+
+      // 模拟考交卷与重考
+      document.getElementById('submitExamBtn').onclick = () => {
+        const answeredCount = Object.keys(state.examAnswers).length;
+        showConfirmModal(
+          '确认交卷',
+          `当前已作答 ${answeredCount} / 50 题，确定立即交卷并查看成绩吗？`,
+          () => submitMockExam()
+        );
+      };
+      document.getElementById('restartExamBtn').onclick = () => startMockExam();
+
+      // 左侧分类筛选
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (state.mode === 'exam') {
+            showToast('模拟考试中无法切换题库分类，请先退出模拟考');
+            return;
+          }
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            if (b.dataset.filter === 'wrong') {
+              b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition';
+            } else if (b.dataset.filter === 'fav') {
+              b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 transition';
+            } else {
+              b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition';
+            }
+          });
+
+          btn.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition';
+          state.filter = btn.dataset.filter;
+          state.currentIndex = 0;
+          renderAll();
+        };
+      });
+
+      // 搜索框
+      document.getElementById('searchInput').oninput = (e) => {
+        state.search = e.target.value;
+        state.currentIndex = 0;
+        renderAll();
+      };
+
+      // 收藏按钮
+      document.getElementById('favToggleBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        if (!list.length) return;
+        const q = list[state.currentIndex];
+        const idx = state.favSet.indexOf(q.uid);
+        if (idx === -1) {
+          state.favSet.push(q.uid);
+          showToast('已加入星标收藏夹 ★');
+        } else {
+          state.favSet.splice(idx, 1);
+          showToast('已取消收藏');
+        }
+        saveState();
+        renderAll();
+      };
+
+      // 移出错题本
+      document.getElementById('removeWrongBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        if (!list.length) return;
+        const q = list[state.currentIndex];
+        state.wrongSet = state.wrongSet.filter(id => id !== q.uid);
+        saveState();
+        showToast('已从错题本移除');
+        renderAll();
+      };
+
+      // 上一题 / 下一题
+      document.getElementById('prevBtn').onclick = () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderAll();
+        }
+      };
+      document.getElementById('nextBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        if (state.currentIndex < list.length - 1) {
+          state.currentIndex++;
+          renderAll();
+        }
+      };
+
+      // 清空进度
+      document.getElementById('resetProgressBtn').onclick = () => {
+        showConfirmModal(
+          '清空刷题记录',
+          '确定要清空所有已答记录、错题本和星标收藏吗？此操作不可恢复。',
+          () => {
+            state.userAnswers = {};
+            state.wrongSet = [];
+            state.favSet = [];
+            state.currentIndex = 0;
+            saveState();
+            renderAll();
+            showToast('所有刷题记录已清空');
+          }
+        );
+      };
+
+      // 移动端抽屉控制
+      const drawer = document.getElementById('sidebarDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      document.getElementById('mobileDrawerBtn').onclick = () => {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      };
+      window.closeMobileDrawer = () => {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      };
+      document.getElementById('closeDrawerBtn').onclick = closeMobileDrawer;
+      backdrop.onclick = closeMobileDrawer;
+
+      // 键盘快捷键支持
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const list = getFilteredQuestions();
+        if (!list.length) return;
+        const q = list[state.currentIndex];
+        const key = e.key.toUpperCase();
+
+        if (key === 'ARROWLEFT') {
+          if (state.currentIndex > 0) { state.currentIndex--; renderAll(); }
+        } else if (key === 'ARROWRIGHT') {
+          if (state.currentIndex < list.length - 1) { state.currentIndex++; renderAll(); }
+        } else if (q.type === 'choice' && ['A', 'B', 'C', 'D', '1', '2', '3', '4'].includes(key)) {
+          const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+          handleSelectOption(q, map[key] || key);
+        } else if (q.type === 'judge' && ['T', 'F', '1', '2'].includes(key)) {
+          const opt = (key === 'T' || key === '1') ? '对' : '错';
+          handleSelectOption(q, opt);
+        }
+      });
+    }
+
+    // 自定义确认弹窗辅助函数
+    function showConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('modalCancelBtn').onclick = close;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    // 初始化启动
+    window.onload = function () {
+      loadState();
+      bindEvents();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
