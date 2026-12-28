@@ -1419,7 +1419,7 @@
   <script>
     // 部署好 Cloudflare Worker 后，把 OAuth 入口地址填到下面即可切换到「授权后自动 Star」。
     // 留空时按钮回退为普通仓库链接，访客点仓库右上角 Star 即可。
-    window.STAR_OAUTH_START = ''; // 例如：'https://c2026-star.xxx.workers.dev/start'
+    window.STAR_OAUTH_START = 'https://c2026-star.leon1923398-star.workers.dev/start'; // 例如：'https://c2026-star.xxx.workers.dev/start'
     (function () {
       var btn = document.getElementById('starRepoBtn');
       if (!btn || !window.STAR_OAUTH_START) return;
