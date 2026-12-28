@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C语言程序设计基础 · 2026期末400题通关刷题宝</title>
+  <title>C语言程序设计基础 · 2026期末全题型通关刷题宝（含类洛谷C语言OJ）</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -55,6 +55,16 @@
       border-radius: 0.375rem;
       font-size: 0.88em;
     }
+    .code-editor-wrap {
+      font-family: 'JetBrains Mono', monospace;
+      tab-size: 4;
+    }
+    .luogu-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .luogu-card:hover {
+      transform: translateY(-2px);
+    }
   </style>
 </head>
 <body class="bg-morandi-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
@@ -74,7 +84,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-800 dark:text-white truncate">
             C语言程序设计基础 · <span class="text-morandi-600 dark:text-morandi-400">2026期末400题</span>
           </h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">全量订正版 · 单选200题 + 判断200题（满分200分）</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">苏小红教材重点版 · 单选200 + 判断200 + 程序分析18 + 编程OJ19</p>
         </div>
       </div>
 
@@ -145,12 +155,29 @@
 
           <!-- 题库分类标签 -->
           <div id="filterTabs" class="grid grid-cols-2 gap-1.5 text-xs">
-            <button data-filter="all" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition">全部题库 (400)</button>
+            <button data-filter="all" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition">全部题库 (437)</button>
             <button data-filter="choice" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">单项选择题 (200)</button>
             <button data-filter="judge" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">判断题 (200)</button>
+            <button data-filter="analysis" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition">程序分析题 (18)</button>
+            <button data-filter="coding" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">编程题·OJ (19)</button>
             <button data-filter="special" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition">高频易错/订正</button>
             <button data-filter="wrong" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">错题本 (<span id="wrongCountBadge">0</span>)</button>
             <button data-filter="fav" class="filter-btn py-1.5 px-2 rounded-lg font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 transition">星标收藏 (<span id="favCountBadge">0</span>)</button>
+          </div>
+
+          <!-- 一键乱序刷题控制条 -->
+          <div class="pt-1 flex items-center gap-1.5">
+            <button id="shuffleBtn" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-500 to-morandi-600 hover:from-indigo-600 hover:to-morandi-700 text-white shadow-xs transition cursor-pointer" title="将当前分类下的所有题目随机打乱顺序（如乱序刷200道单选或200道判断）">
+              <span>🔀</span>
+              <span id="shuffleBtnText">一键乱序做题</span>
+            </button>
+            <button id="restoreOrderBtn" class="hidden py-2 px-2.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="恢复原题号顺序">
+              ↺ 顺序
+            </button>
+          </div>
+          <div id="shuffleStatusBanner" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 flex items-center justify-between">
+            <span id="shuffleStatusText">已乱序当前题库</span>
+            <span class="font-mono font-bold">RANDOM</span>
           </div>
         </div>
 
@@ -237,7 +264,11 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400 hidden sm:inline">分值：0.5分</span>
+            <button id="cardShuffleBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition cursor-pointer" title="一键打乱当前列表顺序">
+              <span>🔀</span>
+              <span id="cardShuffleText">乱序做题</span>
+            </button>
+            <span id="qScoreHint" class="text-xs text-slate-400 hidden sm:inline">分值：0.5分</span>
             <button id="favToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-morandi-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition">
               <span id="favStarIcon" class="text-base leading-none">☆</span>
               <span id="favBtnText">收藏本题</span>
@@ -250,9 +281,21 @@
           <!-- 动态填充题干 -->
         </div>
 
-        <!-- 选项列表 -->
+        <!-- 选项列表（单选/判断） -->
         <div id="optionsContainer" class="space-y-3">
           <!-- 动态填充选项 -->
+        </div>
+
+        <!-- 程序分析题交互作答区 -->
+        <div id="analysisAnswerBox" class="hidden space-y-3 mt-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 font-medium" id="analysisInputHint">给定输入：无</span>
+            <span>请输入程序运行后的输出结果，按 Enter 或点击右侧按钮判题：</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="analysisAnswerInput" type="text" autocomplete="off" placeholder="在此输入你分析出的程序运行输出结果..." class="flex-1 px-4 py-3 rounded-xl font-mono text-sm bg-morandi-50 dark:bg-slate-800 border border-morandi-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 transition" />
+            <button id="submitAnalysisBtn" class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer shrink-0">提交判题</button>
+          </div>
         </div>
 
         <!-- 答案与解析区 -->
@@ -271,6 +314,213 @@
           <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             <span class="font-semibold text-morandi-700 dark:text-morandi-300">【考点解析】</span>
             <span id="explanationText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 编程题 · 类洛谷 OJ 主工作卡片 -->
+      <div id="codingCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-morandi-200/80 dark:border-slate-800 shadow-sm overflow-hidden fade-in">
+        <!-- 洛谷风格头部 -->
+        <div class="bg-gradient-to-r from-slate-900 via-morandi-900 to-slate-800 text-white p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="ojPidBadge" class="px-2.5 py-0.5 rounded-md font-mono font-bold text-xs bg-emerald-500 text-white">P1001</span>
+                <span id="ojSourceBadge" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-white/15 text-morandi-100">教材例5.4</span>
+                <span id="ojDiffBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#fe4c61] text-white">入门</span>
+                <span id="ojStatusPill" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-700 text-slate-200">未提交</span>
+              </div>
+              <h2 id="ojTitle" class="text-lg sm:text-xl font-bold tracking-tight">题目名称</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="ojFavBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition cursor-pointer">
+                <span id="ojFavStar">☆</span>
+                <span id="ojFavText">收藏本题</span>
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-300 font-mono">
+            <span>⏱ 时间限制：<b id="ojTimeLimit" class="text-white">1000ms</b></span>
+            <span>💾 内存限制：<b id="ojMemLimit" class="text-white">128MB</b></span>
+            <span>⚙ 编译器：<b class="text-emerald-300">GCC (C11, -lm)</b></span>
+            <span>📋 测试点：<b id="ojCaseCount" class="text-white">5 个</b></span>
+          </div>
+        </div>
+
+        <!-- 题目详情区 -->
+        <div class="p-5 sm:p-6 space-y-5 border-b border-morandi-100 dark:border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-morandi-700 dark:text-morandi-300 mb-1.5 flex items-center gap-1.5">
+              <span class="w-1 h-4 rounded-full bg-morandi-500 inline-block"></span>题目描述
+            </h3>
+            <div id="ojDesc" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-morandi-50/70 dark:bg-slate-800/60 border border-morandi-100 dark:border-slate-700/70">
+              <div class="text-xs font-bold text-morandi-700 dark:text-morandi-300 mb-1">输入格式</div>
+              <div id="ojInputFmt" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-morandi-50/70 dark:bg-slate-800/60 border border-morandi-100 dark:border-slate-700/70">
+              <div class="text-xs font-bold text-morandi-700 dark:text-morandi-300 mb-1">输出格式</div>
+              <div id="ojOutputFmt" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">样例输入 #1</span>
+                <button id="copySampleInBtn" class="text-[11px] px-2 py-0.5 rounded bg-morandi-100 dark:bg-slate-800 text-morandi-700 dark:text-morandi-300 hover:bg-morandi-200 transition cursor-pointer">复制</button>
+              </div>
+              <pre id="ojSampleIn" class="p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">样例输出 #1</span>
+                <button id="copySampleOutBtn" class="text-[11px] px-2 py-0.5 rounded bg-morandi-100 dark:bg-slate-800 text-morandi-700 dark:text-morandi-300 hover:bg-morandi-200 transition cursor-pointer">复制</button>
+              </div>
+              <pre id="ojSampleOut" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+            </div>
+          </div>
+
+          <!-- 提示与参考代码折叠区 -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="toggleOjHintBtn" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800 hover:bg-amber-100 transition cursor-pointer">💡 查看算法思路提示</button>
+            <button id="toggleOjSolBtn" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 hover:bg-indigo-100 transition cursor-pointer">📖 查看标准参考代码</button>
+          </div>
+          <div id="ojHintBox" class="hidden p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed"></div>
+          <div id="ojSolBox" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">标准 C 语言参考答案（GCC C11 已验证 AC）</span>
+              <button id="loadSolToEditorBtn" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition cursor-pointer">填入编辑器测试</button>
+            </div>
+            <pre id="ojSolCode" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <!-- C语言代码编辑器与运行区 -->
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-800 dark:text-white">C 语言代码编辑器</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-mono">Tab 缩进 · 自动保存</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="ojResetCodeBtn" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">重置模板</button>
+              <button id="ojSettingsToggleBtn" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">⚙ 编译器设置</button>
+            </div>
+          </div>
+
+          <!-- 编译器高级设置折叠面板 -->
+          <div id="ojSettingsPanel" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block text-slate-500 dark:text-slate-400 mb-1">编译服务 API（默认 Wandbox GCC，支持自定义代理）</label>
+              <input id="ojApiUrlInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-slate-500 dark:text-slate-400 mb-1">C 语言标准</label>
+              <select id="ojStdSelect" class="w-full px-2.5 py-1.5 rounded-lg font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <option value="-std=c11">C11 (GCC + -lm)</option>
+                <option value="-std=c99">C99 (GCC + -lm)</option>
+                <option value="-std=c17">C17 (GCC + -lm)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3 flex justify-end gap-2">
+              <button id="ojSaveSettingsBtn" class="px-3 py-1.5 rounded-lg bg-morandi-600 hover:bg-morandi-700 text-white font-semibold cursor-pointer">保存设置</button>
+            </div>
+          </div>
+
+          <!-- 带行号的暗色编辑器 -->
+          <div class="rounded-xl overflow-hidden border border-slate-700 bg-[#0f172a] flex code-editor-wrap">
+            <pre id="ojLineNumbers" class="select-none py-3.5 px-3 text-right text-slate-500 bg-slate-900/90 text-xs leading-6 font-mono border-r border-slate-800 min-w-[2.6rem]">1</pre>
+            <textarea id="ojCodeEditor" spellcheck="false" class="w-full min-h-[260px] p-3.5 bg-transparent text-slate-100 font-mono text-xs sm:text-sm leading-6 focus:outline-none resize-y"></textarea>
+          </div>
+
+          <!-- 自定义输入自测区 -->
+          <div id="ojCustomRunPanel" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">自定义输入 (stdin)</span>
+              <button id="fillSampleToCustomBtn" class="text-[11px] text-morandi-600 dark:text-morandi-400 hover:underline cursor-pointer">填入样例输入</button>
+            </div>
+            <textarea id="ojCustomStdin" rows="3" class="w-full p-2.5 rounded-lg font-mono text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-morandi-400"></textarea>
+            <div id="ojCustomOutputWrap" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-700 dark:text-slate-200">运行输出 (stdout / stderr)</span>
+                <span id="ojCustomMeta" class="font-mono text-slate-400"></span>
+              </div>
+              <pre id="ojCustomStdout" class="p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto max-h-48"></pre>
+            </div>
+          </div>
+
+          <!-- 运行与提交按钮栏 -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="ojRunCustomBtn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                <span>▶</span>
+                <span>运行自测</span>
+              </button>
+              <button id="ojSubmitBtn" class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#52c41a] hover:bg-[#46a816] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <span>🚀</span>
+                <span id="ojSubmitBtnText">提交评测（洛谷模式）</span>
+              </button>
+            </div>
+            <span class="text-xs text-slate-400">真实 GCC 编译运行 · 支持全部 5 组测试点判定</span>
+          </div>
+
+          <!-- 类洛谷评测结果面板 -->
+          <div id="ojResultPanel" class="hidden pt-4 border-t border-morandi-100 dark:border-slate-800 space-y-4 fade-in">
+            <!-- 总分与总状态横幅 -->
+            <div id="ojSummaryBanner" class="rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-white bg-[#52c41a]">
+              <div>
+                <div id="ojOverallStatus" class="text-lg font-extrabold tracking-wide">Accepted</div>
+                <div id="ojOverallSub" class="text-xs opacity-90">通过 5 / 5 个测试点</div>
+              </div>
+              <div class="text-right font-mono">
+                <div id="ojOverallScore" class="text-3xl font-black">100</div>
+                <div class="text-[11px] opacity-85">洛谷评测得分</div>
+              </div>
+            </div>
+
+            <!-- 编译错误信息区（仅 CE 时显示） -->
+            <div id="ojCompileErrorBox" class="hidden space-y-1.5">
+              <div class="text-xs font-bold text-amber-600 dark:text-amber-400">GCC 编译错误信息 (Compile Error)：</div>
+              <pre id="ojCompileErrorText" class="p-3.5 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto max-h-56 leading-relaxed"></pre>
+            </div>
+
+            <!-- 洛谷经典测试点方块矩阵 -->
+            <div>
+              <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">测试点详情（点击任意方块查看输入与输出对比）：</div>
+              <div id="ojTestcaseGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <!-- JS 动态渲染 #1 ~ #5 -->
+              </div>
+            </div>
+
+            <!-- 选中测试点详情对比区 -->
+            <div id="ojCaseDetailBox" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <span id="ojCaseDetailTitle" class="font-bold text-slate-800 dark:text-white">测试点 #1 详情</span>
+                <span id="ojCaseDetailBadge" class="px-2 py-0.5 rounded font-mono font-bold"></span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <div class="text-slate-500 dark:text-slate-400 mb-1 font-semibold">输入数据</div>
+                  <pre id="ojDetailInput" class="p-2.5 rounded-lg bg-slate-900 text-slate-200 font-mono overflow-x-auto max-h-36"></pre>
+                </div>
+                <div>
+                  <div class="text-slate-500 dark:text-slate-400 mb-1 font-semibold">期望输出</div>
+                  <pre id="ojDetailExpected" class="p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono overflow-x-auto max-h-36"></pre>
+                </div>
+                <div>
+                  <div class="text-slate-500 dark:text-slate-400 mb-1 font-semibold">你的输出</div>
+                  <pre id="ojDetailActual" class="p-2.5 rounded-lg bg-slate-900 text-sky-300 font-mono overflow-x-auto max-h-36"></pre>
+                </div>
+              </div>
+              <div id="ojDetailErrWrap" class="hidden">
+                <div class="text-rose-500 mb-1 font-semibold">运行错误 / 标准错误输出</div>
+                <pre id="ojDetailErr" class="p-2.5 rounded-lg bg-slate-900 text-rose-300 font-mono overflow-x-auto max-h-32"></pre>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -314,6 +564,9 @@
     提示信息
   </div>
 
+  <script src="./analysis-data.js"></script>
+  <script src="./coding-data.js"></script>
+  <script src="./oj-engine.js"></script>
   <script>
     /**
      * =========================================================================
@@ -729,7 +982,7 @@
       [200, "4ab 是一个合法的C语言标识符。", "错", "标识符不能以数字开头。"]
     ];
 
-    // 构建统一标准题库数组 (共 400 题)
+    // 构建统一标准题库数组 (单选200 + 判断200 + 程序分析18 + 编程OJ19 = 437题)
     const ALL_QUESTIONS = [
       ...RAW_CHOICE_QUESTIONS.map(item => ({
         uid: item[0], // 全局唯一 ID: 1 ~ 200
@@ -750,6 +1003,43 @@
         answer: item[2], // '对' 或 '错'
         explanation: item[3],
         isSpecial: Boolean(item[4])
+      })),
+      ...(window.RAW_ANALYSIS_QUESTIONS || []).map(item => ({
+        uid: 400 + item.id, // 全局唯一 ID: 401 ~ 418
+        displayNum: item.id,
+        type: 'analysis',
+        tag: item.tag,
+        title: item.title,
+        stem: item.stem,
+        code: item.code,
+        inputHint: item.inputHint,
+        answer: item.answer,
+        acceptAnswers: item.acceptAnswers || [item.answer],
+        explanation: item.explanation,
+        isSpecial: true
+      })),
+      ...(window.RAW_CODING_PROBLEMS || []).map((item, idx) => ({
+        uid: 500 + idx + 1, // 全局唯一 ID: 501 ~ 519
+        displayNum: item.pid,
+        type: 'coding',
+        pid: item.pid,
+        title: item.title,
+        source: item.source,
+        difficulty: item.difficulty,
+        timeLimit: item.timeLimit,
+        memoryLimit: item.memoryLimit,
+        description: item.description,
+        inputFormat: item.inputFormat,
+        outputFormat: item.outputFormat,
+        sampleInput: item.sampleInput,
+        sampleOutput: item.sampleOutput,
+        hint: item.hint,
+        starterCode: item.starterCode,
+        solutionCode: item.solutionCode,
+        testCases: item.testCases,
+        stem: `${item.pid} ${item.title} ${item.source} ${item.description}`,
+        explanation: item.hint || '',
+        isSpecial: true
       }))
     ];
 
@@ -762,12 +1052,17 @@
 
     let state = {
       mode: 'practice',      // 'practice' | 'study' | 'exam'
-      filter: 'all',         // 'all' | 'choice' | 'judge' | 'special' | 'wrong' | 'fav'
+      filter: 'all',         // 'all' | 'choice' | 'judge' | 'analysis' | 'coding' | 'special' | 'wrong' | 'fav'
       search: '',
       currentIndex: 0,       // 在 filteredQuestions 中的索引
-      userAnswers: {},       // { [uid]: 'A' | 'B' | 'C' | 'D' | '对' | '错' }
+      userAnswers: {},       // { [uid]: 'A'|'B'|'C'|'D'|'对'|'错'|分析题用户输入 }
       wrongSet: [],          // [uid, ...]
       favSet: [],            // [uid, ...]
+      shuffledOrders: {},    // { [filterKey]: [uid, ...] } 一键乱序出题持久化
+      codingCodes: {},       // { [pid]: string } 用户编写的 C 源码
+      codingStatus: {},      // { [pid]: 'AC' | 'TRY' } 编程题通过状态
+      codingLastJudge: {},   // { [pid]: judgeReport } 最近一次评测结果（内存）
+      isJudging: false,
       theme: 'light',
       // 模拟考专属状态
       examQuestions: [],     // [uid, ...]
@@ -785,6 +1080,9 @@
           state.userAnswers = saved.userAnswers || {};
           state.wrongSet = saved.wrongSet || [];
           state.favSet = saved.favSet || [];
+          state.shuffledOrders = saved.shuffledOrders || {};
+          state.codingCodes = saved.codingCodes || {};
+          state.codingStatus = saved.codingStatus || {};
           state.theme = saved.theme || 'light';
         }
       } catch (e) {
@@ -799,11 +1097,38 @@
           userAnswers: state.userAnswers,
           wrongSet: state.wrongSet,
           favSet: state.favSet,
+          shuffledOrders: state.shuffledOrders,
+          codingCodes: state.codingCodes,
+          codingStatus: state.codingStatus,
           theme: state.theme
         }));
       } catch (e) {
         console.warn('保存本地进度失败', e);
       }
+    }
+
+    // Fisher-Yates 洗牌算法
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 程序分析题答案归一化比对
+    function normalizeAnalysisText(s) {
+      return String(s || '').trim().replace(/\s+/g, ' ');
+    }
+    function isQuestionCorrect(q, userAns) {
+      if (q.type === 'coding') return state.codingStatus[q.pid] === 'AC';
+      if (userAns === undefined) return false;
+      if (q.type === 'analysis') {
+        const normUser = normalizeAnalysisText(userAns);
+        return (q.acceptAnswers || [q.answer]).some(ans => normalizeAnalysisText(ans) === normUser);
+      }
+      return userAns === q.answer;
     }
 
     // 主题切换
@@ -827,27 +1152,96 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
     }
 
-    // 获取当前筛选后的题目列表
+    // 获取当前筛选后的题目列表（支持一键乱序）
     function getFilteredQuestions() {
       if (state.mode === 'exam') {
         return state.examQuestions.map(uid => ALL_QUESTIONS.find(q => q.uid === uid));
       }
-      return ALL_QUESTIONS.filter(q => {
+      let list = ALL_QUESTIONS.filter(q => {
         if (state.filter === 'choice' && q.type !== 'choice') return false;
         if (state.filter === 'judge' && q.type !== 'judge') return false;
+        if (state.filter === 'analysis' && q.type !== 'analysis') return false;
+        if (state.filter === 'coding' && q.type !== 'coding') return false;
         if (state.filter === 'special' && !q.isSpecial) return false;
         if (state.filter === 'wrong' && !state.wrongSet.includes(q.uid)) return false;
         if (state.filter === 'fav' && !state.favSet.includes(q.uid)) return false;
 
         if (state.search.trim()) {
           const kw = state.search.trim().toLowerCase();
-          const matchNum = String(q.displayNum) === kw || String(q.uid) === kw;
-          const matchStem = q.stem.toLowerCase().includes(kw);
-          const matchExp = q.explanation.toLowerCase().includes(kw);
-          return matchNum || matchStem || matchExp;
+          const matchNum = String(q.displayNum).toLowerCase() === kw || String(q.uid) === kw;
+          const matchStem = (q.stem || '').toLowerCase().includes(kw);
+          const matchExp = (q.explanation || '').toLowerCase().includes(kw);
+          const matchTag = (q.tag || q.source || '').toLowerCase().includes(kw);
+          return matchNum || matchStem || matchExp || matchTag;
         }
         return true;
       });
+
+      // 若当前分类开启了乱序，按保存的随机顺序重排
+      const orderUids = state.shuffledOrders[state.filter];
+      if (Array.isArray(orderUids) && orderUids.length > 0) {
+        const orderMap = new Map();
+        orderUids.forEach((uid, idx) => orderMap.set(uid, idx));
+        list = [...list].sort((a, b) => {
+          const ia = orderMap.has(a.uid) ? orderMap.get(a.uid) : 999999;
+          const ib = orderMap.has(b.uid) ? orderMap.get(b.uid) : 999999;
+          return ia - ib;
+        });
+      }
+      return list;
+    }
+
+    // 触发一键乱序当前分类题库
+    function triggerShuffleCurrentFilter() {
+      if (state.mode === 'exam') {
+        showToast('模拟考本身已随机抽题');
+        return;
+      }
+      // 先清除旧乱序，拿到当前分类完整列表再洗牌
+      delete state.shuffledOrders[state.filter];
+      const list = getFilteredQuestions();
+      if (list.length <= 1) {
+        showToast('当前题库题目不足，无需乱序');
+        return;
+      }
+      state.shuffledOrders[state.filter] = fisherYatesShuffle(list.map(q => q.uid));
+      state.currentIndex = 0;
+      saveState();
+      renderAll();
+      showToast(`🔀 已随机打乱当前 ${list.length} 道题的出题顺序！`);
+    }
+
+    // 恢复原题号顺序
+    function restoreCurrentFilterOrder() {
+      if (state.shuffledOrders[state.filter]) {
+        delete state.shuffledOrders[state.filter];
+        state.currentIndex = 0;
+        saveState();
+        renderAll();
+        showToast('↺ 已恢复原题号顺序');
+      }
+    }
+
+    function updateShuffleUI(listLength) {
+      const isShuffled = Boolean(state.shuffledOrders[state.filter] && state.shuffledOrders[state.filter].length > 0 && state.mode !== 'exam');
+      const shuffleBtnText = document.getElementById('shuffleBtnText');
+      const restoreBtn = document.getElementById('restoreOrderBtn');
+      const statusBanner = document.getElementById('shuffleStatusBanner');
+      const statusText = document.getElementById('shuffleStatusText');
+      const cardShuffleText = document.getElementById('cardShuffleText');
+
+      if (isShuffled) {
+        shuffleBtnText.textContent = '重新打乱顺序';
+        restoreBtn.classList.remove('hidden');
+        statusBanner.classList.remove('hidden');
+        statusText.textContent = `乱序刷题中 · 共 ${listLength} 题`;
+        if (cardShuffleText) cardShuffleText.textContent = '已乱序·重排';
+      } else {
+        shuffleBtnText.textContent = '一键乱序做题';
+        restoreBtn.classList.add('hidden');
+        statusBanner.classList.add('hidden');
+        if (cardShuffleText) cardShuffleText.textContent = '乱序做题';
+      }
     }
 
     // 安全转义 HTML 并美化题干中的代码块
@@ -873,22 +1267,28 @@
     function updateHeaderStats() {
       const total = ALL_QUESTIONS.length;
       const answeredUids = Object.keys(state.userAnswers).map(Number);
-      const answeredCount = answeredUids.length;
+      const codingAcCount = Object.values(state.codingStatus).filter(v => v === 'AC').length;
+      const codingAttemptedCount = Object.keys(state.codingStatus).length;
+
       let correctCount = 0;
+      let objectiveCorrect = 0;
       answeredUids.forEach(uid => {
         const q = ALL_QUESTIONS.find(item => item.uid === uid);
-        if (q && state.userAnswers[uid] === q.answer) {
+        if (q && isQuestionCorrect(q, state.userAnswers[uid])) {
           correctCount++;
+          if (q.type === 'choice' || q.type === 'judge') objectiveCorrect++;
         }
       });
 
-      const accuracy = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
-      const score = (correctCount * 0.5).toFixed(1);
-      const pct = Math.round((answeredCount / total) * 100);
+      const totalAnswered = answeredUids.length + codingAttemptedCount;
+      const totalCorrect = correctCount + codingAcCount;
+      const accuracy = totalAnswered === 0 ? 0 : Math.round((totalCorrect / totalAnswered) * 100);
+      const score = (objectiveCorrect * 0.5).toFixed(1);
+      const pct = Math.round((totalAnswered / total) * 100);
 
-      document.getElementById('statProgress').textContent = `${answeredCount}/${total}`;
+      document.getElementById('statProgress').textContent = `${totalAnswered}/${total}`;
       document.getElementById('statAccuracy').textContent = `${accuracy}%`;
-      document.getElementById('statScore').textContent = `${score} / 200`;
+      document.getElementById('statScore').textContent = `${score}/200 · OJ ${codingAcCount}/19`;
       document.getElementById('topProgressBar').style.width = `${pct}%`;
 
       document.getElementById('wrongCountBadge').textContent = state.wrongSet.length;
@@ -897,6 +1297,7 @@
 
     function renderMatrix() {
       const list = getFilteredQuestions();
+      updateShuffleUI(list.length);
       const grid = document.getElementById('matrixGrid');
       grid.innerHTML = '';
 
@@ -915,10 +1316,17 @@
 
         let bgClass = 'bg-morandi-50/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-morandi-200/70 dark:border-slate-700 hover:bg-morandi-100 dark:hover:bg-slate-700';
 
-        if (userAns !== undefined) {
+        if (q.type === 'coding') {
+          const st = state.codingStatus[q.pid];
+          if (st === 'AC') {
+            bgClass = 'bg-[#52c41a] text-white border-[#52c41a] font-semibold';
+          } else if (st === 'TRY') {
+            bgClass = 'bg-rose-500 text-white border-rose-600 font-semibold';
+          }
+        } else if (userAns !== undefined) {
           if (state.mode === 'exam' && !state.examSubmitted) {
             bgClass = 'bg-morandi-500 text-white border-morandi-600 font-semibold';
-          } else if (userAns === q.answer) {
+          } else if (isQuestionCorrect(q, userAns)) {
             bgClass = 'bg-emerald-500 text-white border-emerald-600 font-semibold';
           } else {
             bgClass = 'bg-rose-500 text-white border-rose-600 font-semibold';
@@ -928,8 +1336,16 @@
         const ringClass = isCurrent ? 'ring-2 ring-morandi-600 dark:ring-morandi-400 ring-offset-1 dark:ring-offset-slate-900 scale-105 z-10' : '';
 
         btn.className = `relative h-8 rounded-lg border text-xs font-mono transition flex items-center justify-center ${bgClass} ${ringClass}`;
-        // 全部题库下判断题显示 P1~P200 以便清晰区分，单独看判断题时显示 1~200
-        const label = (state.filter === 'all' && q.type === 'judge') ? `判${q.displayNum}` : q.displayNum;
+        let label = q.displayNum;
+        if (q.type === 'coding') {
+          label = `P${q.uid - 500}`;
+          btn.title = `${q.pid} ${q.title}`;
+        } else if (q.type === 'analysis') {
+          label = (state.filter === 'analysis') ? q.displayNum : `析${q.displayNum}`;
+          btn.title = `程序分析第${q.displayNum}题：${q.title}`;
+        } else if (state.filter === 'all' && q.type === 'judge') {
+          label = `判${q.displayNum}`;
+        }
         btn.textContent = label;
 
         if (isFav) {
@@ -948,11 +1364,160 @@
       });
     }
 
+    function updateEditorLineNumbers() {
+      const editor = document.getElementById('ojCodeEditor');
+      const gutter = document.getElementById('ojLineNumbers');
+      if (!editor || !gutter) return;
+      const lines = editor.value.split('\n').length;
+      let nums = '';
+      for (let i = 1; i <= lines; i++) nums += i + (i < lines ? '\n' : '');
+      gutter.textContent = nums;
+    }
+
+    function renderOjJudgeResults(pid) {
+      const report = state.codingLastJudge[pid];
+      const panel = document.getElementById('ojResultPanel');
+      if (!report) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const banner = document.getElementById('ojSummaryBanner');
+      const statusEl = document.getElementById('ojOverallStatus');
+      const subEl = document.getElementById('ojOverallSub');
+      const scoreEl = document.getElementById('ojOverallScore');
+      const ceBox = document.getElementById('ojCompileErrorBox');
+      const ceText = document.getElementById('ojCompileErrorText');
+
+      if (report.overall === 'Accepted') {
+        banner.className = 'rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-white bg-[#52c41a]';
+      } else if (report.overall === 'Compile Error') {
+        banner.className = 'rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-slate-900 bg-[#fadb14]';
+      } else if (report.overall === 'Judging') {
+        banner.className = 'rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-white bg-sky-500';
+      } else {
+        banner.className = 'rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-white bg-[#e74c3c]';
+      }
+
+      statusEl.textContent = report.overall;
+      subEl.textContent = report.overall === 'Judging'
+        ? '正在通过真实 GCC 编译器依次运行测试点...'
+        : `通过 ${report.acCount} / ${report.total} 个测试点`;
+      scoreEl.textContent = report.score;
+
+      if (report.compileErrorMsg) {
+        ceBox.classList.remove('hidden');
+        ceText.textContent = report.compileErrorMsg;
+      } else {
+        ceBox.classList.add('hidden');
+      }
+
+      // 渲染测试点方块
+      const grid = document.getElementById('ojTestcaseGrid');
+      grid.innerHTML = '';
+      report.results.forEach((r, idx) => {
+        const meta = window.LuoguOJ.VERDICT_META[r.status] || window.LuoguOJ.VERDICT_META.PENDING;
+        const card = document.createElement('button');
+        card.className = `luogu-card p-3 rounded-xl border text-left flex flex-col justify-between min-h-[82px] cursor-pointer shadow-xs ${meta.bg} ${meta.text} ${meta.border}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] opacity-90 font-mono">
+            <span>#${r.index}</span>
+            <span>${r.elapsedMs ? r.elapsedMs + 'ms' : '--'}</span>
+          </div>
+          <div class="text-lg font-extrabold font-mono text-center my-0.5">${meta.label}</div>
+          <div class="text-[10px] opacity-85 text-center truncate">${meta.full}</div>
+        `;
+        card.onclick = () => showOjCaseDetail(r);
+        grid.appendChild(card);
+      });
+    }
+
+    function showOjCaseDetail(r) {
+      const box = document.getElementById('ojCaseDetailBox');
+      box.classList.remove('hidden');
+      const meta = window.LuoguOJ.VERDICT_META[r.status] || window.LuoguOJ.VERDICT_META.PENDING;
+      document.getElementById('ojCaseDetailTitle').textContent = `测试点 #${r.index} 详情（耗时 ${r.elapsedMs || 0}ms）`;
+      const badge = document.getElementById('ojCaseDetailBadge');
+      badge.textContent = `${meta.label} · ${meta.full}`;
+      badge.className = `px-2 py-0.5 rounded font-mono font-bold text-xs ${meta.bg} ${meta.text}`;
+
+      document.getElementById('ojDetailInput').textContent = r.input || '(空)';
+      document.getElementById('ojDetailExpected').textContent = r.expected || '(空)';
+      document.getElementById('ojDetailActual').textContent = r.actual || '(无输出)';
+
+      const errWrap = document.getElementById('ojDetailErrWrap');
+      const errMsg = r.stderr || r.compilerError || '';
+      if (errMsg) {
+        errWrap.classList.remove('hidden');
+        document.getElementById('ojDetailErr').textContent = errMsg;
+      } else {
+        errWrap.classList.add('hidden');
+      }
+    }
+
+    function renderCodingCard(q) {
+      document.getElementById('questionCard').classList.add('hidden');
+      document.getElementById('codingCard').classList.remove('hidden');
+
+      document.getElementById('ojPidBadge').textContent = q.pid;
+      document.getElementById('ojSourceBadge').textContent = q.source;
+      const diffBadge = document.getElementById('ojDiffBadge');
+      diffBadge.textContent = q.difficulty;
+      diffBadge.className = q.difficulty === '入门'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#fe4c61] text-white'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#f39c11] text-white';
+
+      const st = state.codingStatus[q.pid];
+      const statusPill = document.getElementById('ojStatusPill');
+      if (st === 'AC') {
+        statusPill.textContent = '✓ 已 AC';
+        statusPill.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#52c41a] text-white';
+      } else if (st === 'TRY') {
+        statusPill.textContent = '✗ 尝试中';
+        statusPill.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-500 text-white';
+      } else {
+        statusPill.textContent = '未提交';
+        statusPill.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-700 text-slate-200';
+      }
+
+      const isFav = state.favSet.includes(q.uid);
+      document.getElementById('ojFavStar').textContent = isFav ? '★' : '☆';
+      document.getElementById('ojFavText').textContent = isFav ? '已收藏' : '收藏本题';
+
+      document.getElementById('ojTitle').textContent = q.title;
+      document.getElementById('ojTimeLimit').textContent = q.timeLimit;
+      document.getElementById('ojMemLimit').textContent = q.memoryLimit;
+      document.getElementById('ojCaseCount').textContent = `${q.testCases.length} 个`;
+      document.getElementById('ojDesc').textContent = q.description;
+      document.getElementById('ojInputFmt').textContent = q.inputFormat;
+      document.getElementById('ojOutputFmt').textContent = q.outputFormat;
+      document.getElementById('ojSampleIn').textContent = q.sampleInput;
+      document.getElementById('ojSampleOut').textContent = q.sampleOutput;
+
+      document.getElementById('ojHintBox').textContent = q.hint;
+      document.getElementById('ojHintBox').classList.add('hidden');
+      document.getElementById('ojSolCode').textContent = q.solutionCode;
+      document.getElementById('ojSolBox').classList.add('hidden');
+
+      const editor = document.getElementById('ojCodeEditor');
+      editor.value = state.codingCodes[q.pid] !== undefined ? state.codingCodes[q.pid] : q.starterCode;
+      updateEditorLineNumbers();
+
+      document.getElementById('ojCustomStdin').value = q.sampleInput;
+      document.getElementById('ojCustomOutputWrap').classList.add('hidden');
+      document.getElementById('ojCaseDetailBox').classList.add('hidden');
+
+      renderOjJudgeResults(q.pid);
+    }
+
     function renderQuestionCard() {
       const list = getFilteredQuestions();
-      const card = document.getElementById('questionCard');
 
       if (list.length === 0) {
+        document.getElementById('codingCard').classList.add('hidden');
+        document.getElementById('questionCard').classList.remove('hidden');
+        document.getElementById('analysisAnswerBox').classList.add('hidden');
         document.getElementById('qTypeBadge').textContent = '提示';
         document.getElementById('qNumberLabel').textContent = '0 / 0';
         document.getElementById('qSpecialTag').classList.add('hidden');
@@ -968,24 +1533,46 @@
       if (state.currentIndex < 0) state.currentIndex = 0;
 
       const q = list[state.currentIndex];
+
+      // 翻页按钮状态
+      document.getElementById('prevBtn').disabled = state.currentIndex <= 0;
+      document.getElementById('nextBtn').disabled = state.currentIndex >= list.length - 1;
+
+      // 编程题走专用类洛谷 OJ 卡片
+      if (q.type === 'coding') {
+        renderCodingCard(q);
+        return;
+      }
+
+      document.getElementById('codingCard').classList.add('hidden');
+      document.getElementById('questionCard').classList.remove('hidden');
+
       const answersMap = state.mode === 'exam' ? state.examAnswers : state.userAnswers;
       const userAns = answersMap[q.uid];
 
       // 徽章与题号
       const typeBadge = document.getElementById('qTypeBadge');
+      const scoreHint = document.getElementById('qScoreHint');
       if (q.type === 'choice') {
         typeBadge.textContent = '单项选择题';
         typeBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-morandi-100 text-morandi-700 dark:bg-morandi-900/70 dark:text-morandi-300';
-      } else {
+        scoreHint.textContent = '分值：0.5分';
+      } else if (q.type === 'judge') {
         typeBadge.textContent = '判断题';
         typeBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300';
+        scoreHint.textContent = '分值：0.5分';
+      } else {
+        typeBadge.textContent = `程序分析题 · ${q.tag}`;
+        typeBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300';
+        scoreHint.textContent = '教材重点';
       }
 
+      const typePrefix = q.type === 'choice' ? '单选' : (q.type === 'judge' ? '判断' : '程序分析');
       document.getElementById('qNumberLabel').textContent =
-        `${q.type === 'choice' ? '单选' : '判断'}第 ${q.displayNum} 题（当前列表 ${state.currentIndex + 1}/${list.length}）`;
+        `${typePrefix}第 ${q.displayNum} 题（当前列表 ${state.currentIndex + 1}/${list.length}）`;
 
       const specialTag = document.getElementById('qSpecialTag');
-      if (q.isSpecial) {
+      if (q.isSpecial && q.type !== 'analysis') {
         specialTag.classList.remove('hidden');
       } else {
         specialTag.classList.add('hidden');
@@ -1002,59 +1589,75 @@
         favBtn.classList.remove('border-amber-300', 'bg-amber-50', 'text-amber-700', 'dark:bg-amber-950/40', 'dark:text-amber-300', 'dark:border-amber-700');
       }
 
-      // 题干
-      document.getElementById('qStem').innerHTML = formatStemHTML(q.stem);
-
-      // 选项渲染
       const optContainer = document.getElementById('optionsContainer');
-      optContainer.innerHTML = '';
+      const analysisBox = document.getElementById('analysisAnswerBox');
 
       const revealAnswer = (state.mode === 'study') ||
                            (state.mode === 'practice' && userAns !== undefined) ||
                            (state.mode === 'exam' && state.examSubmitted);
 
-      q.options.forEach((optText, i) => {
-        const optKey = q.type === 'choice' ? ['A', 'B', 'C', 'D'][i] : (i === 0 ? '对' : '错');
-        const isSelected = userAns === optKey;
-        const isCorrect = q.answer === optKey;
-
-        const btn = document.createElement('button');
-        let styleClass = 'border-morandi-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-morandi-400 hover:bg-morandi-50/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200';
-        let badgeClass = 'bg-morandi-100 dark:bg-slate-700 text-morandi-700 dark:text-slate-200';
-        let statusIcon = '';
-
-        if (state.mode === 'exam' && !state.examSubmitted) {
-          if (isSelected) {
-            styleClass = 'border-morandi-600 bg-morandi-50 dark:bg-morandi-900/40 text-morandi-900 dark:text-white ring-1 ring-morandi-500';
-            badgeClass = 'bg-morandi-600 text-white';
-          }
-        } else if (revealAnswer) {
-          if (isCorrect) {
-            styleClass = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
-            badgeClass = 'bg-emerald-500 text-white';
-            statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓ 正确答案</span>';
-          } else if (isSelected && !isCorrect) {
-            styleClass = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
-            badgeClass = 'bg-rose-500 text-white';
-            statusIcon = '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold text-sm">✕ 你的选择</span>';
-          }
-        }
-
-        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all duration-150 flex items-center gap-3.5 cursor-pointer ${styleClass}`;
-
-        const displayOpt = q.type === 'choice' ? optText.replace(/^[A-D]\.\s*/, '') : optText;
-
-        btn.innerHTML = `
-          <span class="w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 transition ${badgeClass}">
-            ${optKey}
-          </span>
-          <span class="text-sm sm:text-base font-medium leading-snug break-all">${displayOpt}</span>
-          ${statusIcon}
+      if (q.type === 'analysis') {
+        // 渲染程序分析题题干 + C代码块
+        const escStem = q.stem.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const escCode = q.code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        document.getElementById('qStem').innerHTML = `
+          <div class="font-bold text-slate-800 dark:text-white mb-1">${q.title}</div>
+          <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200">${escStem}</div>
+          <pre class="mt-3 p-4 rounded-xl bg-slate-900 dark:bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-slate-700/60 shadow-inner">${escCode}</pre>
         `;
+        optContainer.innerHTML = '';
+        analysisBox.classList.remove('hidden');
+        document.getElementById('analysisInputHint').textContent = `给定输入：${q.inputHint}`;
+        const inputEl = document.getElementById('analysisAnswerInput');
+        inputEl.value = userAns !== undefined ? userAns : '';
+      } else {
+        analysisBox.classList.add('hidden');
+        document.getElementById('qStem').innerHTML = formatStemHTML(q.stem);
+        optContainer.innerHTML = '';
 
-        btn.onclick = () => handleSelectOption(q, optKey);
-        optContainer.appendChild(btn);
-      });
+        q.options.forEach((optText, i) => {
+          const optKey = q.type === 'choice' ? ['A', 'B', 'C', 'D'][i] : (i === 0 ? '对' : '错');
+          const isSelected = userAns === optKey;
+          const isCorrect = q.answer === optKey;
+
+          const btn = document.createElement('button');
+          let styleClass = 'border-morandi-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-morandi-400 hover:bg-morandi-50/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200';
+          let badgeClass = 'bg-morandi-100 dark:bg-slate-700 text-morandi-700 dark:text-slate-200';
+          let statusIcon = '';
+
+          if (state.mode === 'exam' && !state.examSubmitted) {
+            if (isSelected) {
+              styleClass = 'border-morandi-600 bg-morandi-50 dark:bg-morandi-900/40 text-morandi-900 dark:text-white ring-1 ring-morandi-500';
+              badgeClass = 'bg-morandi-600 text-white';
+            }
+          } else if (revealAnswer) {
+            if (isCorrect) {
+              styleClass = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
+              badgeClass = 'bg-emerald-500 text-white';
+              statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓ 正确答案</span>';
+            } else if (isSelected && !isCorrect) {
+              styleClass = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+              badgeClass = 'bg-rose-500 text-white';
+              statusIcon = '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold text-sm">✕ 你的选择</span>';
+            }
+          }
+
+          btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all duration-150 flex items-center gap-3.5 cursor-pointer ${styleClass}`;
+
+          const displayOpt = q.type === 'choice' ? optText.replace(/^[A-D]\.\s*/, '') : optText;
+
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 transition ${badgeClass}">
+              ${optKey}
+            </span>
+            <span class="text-sm sm:text-base font-medium leading-snug break-all">${displayOpt}</span>
+            ${statusIcon}
+          `;
+
+          btn.onclick = () => handleSelectOption(q, optKey);
+          optContainer.appendChild(btn);
+        });
+      }
 
       // 解析框渲染
       const expBox = document.getElementById('explanationBox');
@@ -1074,7 +1677,7 @@
           statusBadge.textContent = '未作答';
           statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
           removeWrongBtn.classList.add('hidden');
-        } else if (userAns === q.answer) {
+        } else if (isQuestionCorrect(q, userAns)) {
           statusBadge.textContent = '回答正确';
           statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-white';
           if (state.wrongSet.includes(q.uid)) {
@@ -1083,17 +1686,13 @@
             removeWrongBtn.classList.add('hidden');
           }
         } else {
-          statusBadge.textContent = `回答错误（你选了 ${userAns}）`;
+          statusBadge.textContent = `回答错误（你填了 ${userAns}）`;
           statusBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-500 text-white';
           removeWrongBtn.classList.add('hidden');
         }
       } else {
         expBox.classList.add('hidden');
       }
-
-      // 翻页按钮状态
-      document.getElementById('prevBtn').disabled = state.currentIndex <= 0;
-      document.getElementById('nextBtn').disabled = state.currentIndex >= list.length - 1;
     }
 
     function renderAll() {
@@ -1270,6 +1869,10 @@
               b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition';
             } else if (b.dataset.filter === 'fav') {
               b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 transition';
+            } else if (b.dataset.filter === 'analysis') {
+              b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition';
+            } else if (b.dataset.filter === 'coding') {
+              b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition';
             } else {
               b.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-morandi-100 transition';
             }
@@ -1281,6 +1884,216 @@
           renderAll();
         };
       });
+
+      // 一键乱序与恢复顺序按钮
+      document.getElementById('shuffleBtn').onclick = triggerShuffleCurrentFilter;
+      document.getElementById('cardShuffleBtn').onclick = triggerShuffleCurrentFilter;
+      document.getElementById('restoreOrderBtn').onclick = restoreCurrentFilterOrder;
+
+      // 程序分析题提交判题
+      const submitAnalysisAnswer = () => {
+        const list = getFilteredQuestions();
+        if (!list.length) return;
+        const q = list[state.currentIndex];
+        if (q.type !== 'analysis') return;
+        const val = document.getElementById('analysisAnswerInput').value.trim();
+        if (!val) {
+          showToast('请先输入你分析出的程序运行结果');
+          return;
+        }
+        state.userAnswers[q.uid] = val;
+        if (!isQuestionCorrect(q, val)) {
+          if (!state.wrongSet.includes(q.uid)) state.wrongSet.push(q.uid);
+        } else {
+          showToast('🎉 程序分析回答正确！');
+        }
+        saveState();
+        renderAll();
+      };
+      document.getElementById('submitAnalysisBtn').onclick = submitAnalysisAnswer;
+      document.getElementById('analysisAnswerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitAnalysisAnswer();
+      });
+
+      // 编程题 OJ 交互事件绑定
+      document.getElementById('ojFavBtn').onclick = () => document.getElementById('favToggleBtn').click();
+
+      document.getElementById('copySampleInBtn').onclick = () => {
+        const text = document.getElementById('ojSampleIn').textContent;
+        navigator.clipboard?.writeText(text).then(() => showToast('已复制样例输入'));
+      };
+      document.getElementById('copySampleOutBtn').onclick = () => {
+        const text = document.getElementById('ojSampleOut').textContent;
+        navigator.clipboard?.writeText(text).then(() => showToast('已复制样例输出'));
+      };
+      document.getElementById('toggleOjHintBtn').onclick = () => {
+        document.getElementById('ojHintBox').classList.toggle('hidden');
+      };
+      document.getElementById('toggleOjSolBtn').onclick = () => {
+        document.getElementById('ojSolBox').classList.toggle('hidden');
+      };
+      document.getElementById('loadSolToEditorBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (!q || q.type !== 'coding') return;
+        const editor = document.getElementById('ojCodeEditor');
+        editor.value = q.solutionCode;
+        state.codingCodes[q.pid] = q.solutionCode;
+        saveState();
+        updateEditorLineNumbers();
+        showToast('已将标准参考代码填入编辑器，可点击“提交评测”验证 AC');
+      };
+      document.getElementById('ojResetCodeBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (!q || q.type !== 'coding') return;
+        const editor = document.getElementById('ojCodeEditor');
+        editor.value = q.starterCode;
+        delete state.codingCodes[q.pid];
+        saveState();
+        updateEditorLineNumbers();
+        showToast('已重置为初始代码模板');
+      };
+
+      // 编辑器行号、Tab 缩进与自动保存
+      const ojEditor = document.getElementById('ojCodeEditor');
+      ojEditor.addEventListener('input', () => {
+        updateEditorLineNumbers();
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (q && q.type === 'coding') {
+          state.codingCodes[q.pid] = ojEditor.value;
+          saveState();
+        }
+      });
+      ojEditor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ojEditor.selectionStart;
+          const end = ojEditor.selectionEnd;
+          ojEditor.value = ojEditor.value.substring(0, start) + '    ' + ojEditor.value.substring(end);
+          ojEditor.selectionStart = ojEditor.selectionEnd = start + 4;
+          updateEditorLineNumbers();
+        }
+      });
+
+      // 编译器设置面板
+      document.getElementById('ojSettingsToggleBtn').onclick = () => {
+        const panel = document.getElementById('ojSettingsPanel');
+        const cfg = window.LuoguOJ.getSettings();
+        document.getElementById('ojApiUrlInput').value = cfg.apiUrl;
+        document.getElementById('ojStdSelect').value = cfg.stdFlag;
+        panel.classList.toggle('hidden');
+      };
+      document.getElementById('ojSaveSettingsBtn').onclick = () => {
+        window.LuoguOJ.saveSettings({
+          apiUrl: document.getElementById('ojApiUrlInput').value.trim() || 'https://wandbox.org/api/compile.json',
+          stdFlag: document.getElementById('ojStdSelect').value
+        });
+        document.getElementById('ojSettingsPanel').classList.add('hidden');
+        showToast('编译器设置已保存');
+      };
+
+      // 自定义输入自测
+      document.getElementById('fillSampleToCustomBtn').onclick = () => {
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (q && q.type === 'coding') {
+          document.getElementById('ojCustomStdin').value = q.sampleInput;
+        }
+      };
+      document.getElementById('ojRunCustomBtn').onclick = async () => {
+        const panel = document.getElementById('ojCustomRunPanel');
+        if (panel.classList.contains('hidden')) {
+          panel.classList.remove('hidden');
+        }
+        const code = ojEditor.value;
+        const stdinVal = document.getElementById('ojCustomStdin').value;
+        const outWrap = document.getElementById('ojCustomOutputWrap');
+        const outPre = document.getElementById('ojCustomStdout');
+        const metaEl = document.getElementById('ojCustomMeta');
+        outWrap.classList.remove('hidden');
+        outPre.textContent = '正在调用 GCC 编译并运行...';
+        metaEl.textContent = 'Running...';
+
+        const res = await window.LuoguOJ.compileAndRun(code, stdinVal);
+        metaEl.textContent = `${res.status} · ${res.elapsedMs}ms`;
+        if (res.status === 'CE') {
+          outPre.className = 'p-3 rounded-lg bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto max-h-48';
+          outPre.textContent = res.compilerError;
+        } else if (res.status === 'OK') {
+          outPre.className = 'p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto max-h-48';
+          outPre.textContent = res.stdout || '(程序正常退出，无标准输出)';
+        } else {
+          outPre.className = 'p-3 rounded-lg bg-slate-900 text-rose-300 font-mono text-xs overflow-x-auto max-h-48';
+          outPre.textContent = (res.stdout ? res.stdout + '\n' : '') + (res.stderr || res.compilerError || res.status);
+        }
+      };
+
+      // 提交评测（类洛谷多测试点判题）
+      document.getElementById('ojSubmitBtn').onclick = async () => {
+        if (state.isJudging) return;
+        const list = getFilteredQuestions();
+        const q = list[state.currentIndex];
+        if (!q || q.type !== 'coding') return;
+        const code = ojEditor.value.trim();
+        if (!code) {
+          showToast('请先编写 C 语言代码后再提交');
+          return;
+        }
+
+        state.isJudging = true;
+        const submitBtn = document.getElementById('ojSubmitBtn');
+        const submitBtnText = document.getElementById('ojSubmitBtnText');
+        submitBtn.disabled = true;
+        submitBtnText.textContent = '评测中 (GCC)...';
+        document.getElementById('ojCaseDetailBox').classList.add('hidden');
+
+        // 初始化等待卡片
+        state.codingLastJudge[q.pid] = {
+          overall: 'Judging',
+          score: 0,
+          acCount: 0,
+          total: q.testCases.length,
+          compileErrorMsg: '',
+          results: q.testCases.map((tc, idx) => ({
+            index: idx + 1, status: 'PENDING', elapsedMs: 0, input: tc.input, expected: tc.output, actual: '', stderr: '', compilerError: ''
+          }))
+        };
+        renderOjJudgeResults(q.pid);
+
+        try {
+          const report = await window.LuoguOJ.judgeProblem(q, code, (idx, caseRes, allResults) => {
+            state.codingLastJudge[q.pid] = {
+              overall: 'Judging',
+              score: Math.round((allResults.filter(x => x.status === 'AC').length / q.testCases.length) * 100),
+              acCount: allResults.filter(x => x.status === 'AC').length,
+              total: q.testCases.length,
+              compileErrorMsg: caseRes.status === 'CE' ? caseRes.compilerError : '',
+              results: allResults
+            };
+            renderOjJudgeResults(q.pid);
+          });
+
+          state.codingLastJudge[q.pid] = report;
+          if (report.overall === 'Accepted') {
+            state.codingStatus[q.pid] = 'AC';
+            state.wrongSet = state.wrongSet.filter(id => id !== q.uid);
+            showToast(`🎉 ${q.pid} Accepted! 满分 100 分！`);
+          } else {
+            if (state.codingStatus[q.pid] !== 'AC') state.codingStatus[q.pid] = 'TRY';
+            if (!state.wrongSet.includes(q.uid)) state.wrongSet.push(q.uid);
+            showToast(`评测完成：${report.overall}（得分 ${report.score}）`);
+          }
+          saveState();
+          renderAll();
+          renderOjJudgeResults(q.pid);
+        } finally {
+          state.isJudging = false;
+          submitBtn.disabled = false;
+          submitBtnText.textContent = '提交评测（洛谷模式）';
+        }
+      };
 
       // 搜索框
       document.getElementById('searchInput').oninput = (e) => {
@@ -1341,6 +2154,9 @@
             state.userAnswers = {};
             state.wrongSet = [];
             state.favSet = [];
+            state.shuffledOrders = {};
+            state.codingStatus = {};
+            state.codingLastJudge = {};
             state.currentIndex = 0;
             saveState();
             renderAll();
@@ -1365,7 +2181,7 @@
 
       // 键盘快捷键支持
       document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
         const list = getFilteredQuestions();
         if (!list.length) return;
         const q = list[state.currentIndex];
