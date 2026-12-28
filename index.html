@@ -1411,10 +1411,22 @@
       renderAll();
     };
   </script>
-  <!-- GitHub Star 入口：带 star 提示的轻量浮标 -->
-  <a id="starRepoBtn" href="https://github.com/leon1923398/c-2026-400" target="_blank" rel="noopener noreferrer" title="觉得好用？给这个项目点个 Star" class="fixed bottom-5 right-4 sm:right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-200 shadow-lg ring-1 ring-morandi-200 dark:ring-slate-700 hover:text-amber-600 dark:hover:text-amber-400 hover:ring-amber-300 transition">
-    <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95L12 2.6z"/></svg>
-    <span>点个 Star 支持一下</span>
+  <!-- GitHub Star 入口：一键 OAuth Star 按钮（未配置后端入口时回退为打开仓库页） -->
+  <a id="starRepoBtn" href="https://github.com/leon1923398/c-2026-400" target="_blank" rel="noopener noreferrer" title="一键给项目点 Star" class="fixed bottom-5 right-4 sm:right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5">
+    <svg class="w-4 h-4 drop-shadow-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95L12 2.6z"/></svg>
+    <span>一键 Star 支持一下</span>
   </a>
+  <script>
+    // 部署好 Cloudflare Worker 后，把 OAuth 入口地址填到下面即可切换到「授权后自动 Star」。
+    // 留空时按钮回退为普通仓库链接，访客点仓库右上角 Star 即可。
+    window.STAR_OAUTH_START = ''; // 例如：'https://c2026-star.xxx.workers.dev/start'
+    (function () {
+      var btn = document.getElementById('starRepoBtn');
+      if (!btn || !window.STAR_OAUTH_START) return;
+      btn.href = window.STAR_OAUTH_START;
+      btn.removeAttribute('target');
+      btn.title = '用 GitHub 授权并自动点 Star（首次需在 GitHub 页面点一次 Authorize）';
+    })();
+  </script>
 </body>
 </html>
