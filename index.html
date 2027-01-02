@@ -1057,6 +1057,8 @@
       currentIndex: 0,       // 在 filteredQuestions 中的索引
       userAnswers: {},       // { [uid]: 'A'|'B'|'C'|'D'|'对'|'错'|分析题用户输入 }
       wrongSet: [],          // [uid, ...]
+      retryAnswers: {},      // 错题本重练：本轮重新作答的记录（不持久化，每次进入错题本重置）
+      retryKeep: [],         // 错题本重练：本轮答对已移出错题本、但保留在本轮列表中回看的 uid
       favSet: [],            // [uid, ...]
       shuffledOrders: {},    // { [filterKey]: [uid, ...] } 一键乱序出题持久化
       codingCodes: {},       // { [pid]: string } 用户编写的 C 源码
@@ -1152,6 +1154,15 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
     }
 
+    // 错题本重练：练习模式下进入错题本即开启一轮重新作答
+    function isWrongRetryActive() {
+      return state.mode === 'practice' && state.filter === 'wrong';
+    }
+    function resetWrongRetry() {
+      state.retryAnswers = {};
+      state.retryKeep = [];
+    }
+
     // 获取当前筛选后的题目列表（支持一键乱序）
     function getFilteredQuestions() {
       if (state.mode === 'exam') {
@@ -1163,7 +1174,7 @@
         if (state.filter === 'analysis' && q.type !== 'analysis') return false;
         if (state.filter === 'coding' && q.type !== 'coding') return false;
         if (state.filter === 'special' && !q.isSpecial) return false;
-        if (state.filter === 'wrong' && !state.wrongSet.includes(q.uid)) return false;
+        if (state.filter === 'wrong' && !state.wrongSet.includes(q.uid) && !state.retryKeep.includes(q.uid)) return false;
         if (state.filter === 'fav' && !state.favSet.includes(q.uid)) return false;
 
         if (state.search.trim()) {
@@ -1306,7 +1317,7 @@
         return;
       }
 
-      const answersMap = state.mode === 'exam' ? state.examAnswers : state.userAnswers;
+      const answersMap = state.mode === 'exam' ? state.examAnswers : (isWrongRetryActive() ? state.retryAnswers : state.userAnswers);
 
       list.forEach((q, idx) => {
         const btn = document.createElement('button');
@@ -1521,7 +1532,10 @@
         document.getElementById('qTypeBadge').textContent = '提示';
         document.getElementById('qNumberLabel').textContent = '0 / 0';
         document.getElementById('qSpecialTag').classList.add('hidden');
-        document.getElementById('qStem').innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">没有找到匹配的题目，请切换左侧分类或清空搜索关键词。</div>`;
+        const emptyTip = (state.filter === 'wrong' && !state.search.trim() && state.wrongSet.length === 0)
+          ? '错题本已清空：本轮重练的题目全部答对，没有需要重练的错题了。'
+          : '没有找到匹配的题目，请切换左侧分类或清空搜索关键词。';
+        document.getElementById('qStem').innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">${emptyTip}</div>`;
         document.getElementById('optionsContainer').innerHTML = '';
         document.getElementById('explanationBox').classList.add('hidden');
         document.getElementById('prevBtn').disabled = true;
@@ -1547,7 +1561,7 @@
       document.getElementById('codingCard').classList.add('hidden');
       document.getElementById('questionCard').classList.remove('hidden');
 
-      const answersMap = state.mode === 'exam' ? state.examAnswers : state.userAnswers;
+      const answersMap = state.mode === 'exam' ? state.examAnswers : (isWrongRetryActive() ? state.retryAnswers : state.userAnswers);
       const userAns = answersMap[q.uid];
 
       // 徽章与题号
@@ -1730,15 +1744,35 @@
         return;
       }
 
+      // 错题本重练：进入错题本后本题重新变为未作答，本轮重新选一次
+      if (isWrongRetryActive()) {
+        if (state.retryAnswers[q.uid] !== undefined) {
+          showToast('本题本轮已作答，点击“下一题”继续');
+          return;
+        }
+        state.retryAnswers[q.uid] = optKey;
+        state.userAnswers[q.uid] = optKey;
+        if (optKey !== q.answer) {
+          // 重练仍错：继续保留在错题本
+          if (!state.wrongSet.includes(q.uid)) state.wrongSet.push(q.uid);
+          showToast('回答错误，本题继续留在错题本');
+        } else {
+          // 重练答对：移出错题本，本轮列表保留本题用于回看解析
+          state.wrongSet = state.wrongSet.filter(id => id !== q.uid);
+          if (!state.retryKeep.includes(q.uid)) state.retryKeep.push(q.uid);
+          showToast('答对了！已移出错题本');
+        }
+        saveState();
+        renderAll();
+        return;
+      }
+
       // 普通刷题模式
       state.userAnswers[q.uid] = optKey;
       if (optKey !== q.answer) {
         if (!state.wrongSet.includes(q.uid)) {
           state.wrongSet.push(q.uid);
         }
-      } else if (state.filter === 'wrong') {
-        // 错题本重练答对提示
-        showToast('答对了！可点击解析右上角移出错题本');
       }
 
       saveState();
@@ -1833,6 +1867,7 @@
           });
           btn.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-morandi-700 dark:text-white shadow-sm';
 
+          resetWrongRetry();
           state.mode = targetMode;
           if (targetMode === 'exam') {
             startMockExam();
@@ -1879,6 +1914,7 @@
           });
 
           btn.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition';
+          resetWrongRetry();
           state.filter = btn.dataset.filter;
           state.currentIndex = 0;
           renderAll();
@@ -1901,10 +1937,21 @@
           showToast('请先输入你分析出的程序运行结果');
           return;
         }
+        const wrongRetry = isWrongRetryActive();
+        if (wrongRetry && state.retryAnswers[q.uid] !== undefined) {
+          showToast('本题本轮已作答，点击“下一题”继续');
+          return;
+        }
         state.userAnswers[q.uid] = val;
+        if (wrongRetry) state.retryAnswers[q.uid] = val;
         if (!isQuestionCorrect(q, val)) {
           if (!state.wrongSet.includes(q.uid)) state.wrongSet.push(q.uid);
+          if (wrongRetry) showToast('回答错误，本题继续留在错题本');
         } else {
+          if (wrongRetry) {
+            state.wrongSet = state.wrongSet.filter(id => id !== q.uid);
+            if (!state.retryKeep.includes(q.uid)) state.retryKeep.push(q.uid);
+          }
           showToast('🎉 程序分析回答正确！');
         }
         saveState();
@@ -2151,6 +2198,7 @@
           '清空刷题记录',
           '确定要清空所有已答记录、错题本和星标收藏吗？此操作不可恢复。',
           () => {
+            resetWrongRetry();
             state.userAnswers = {};
             state.wrongSet = [];
             state.favSet = [];
