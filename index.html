@@ -1213,6 +1213,7 @@
         showToast('模拟考本身已随机抽题');
         return;
       }
+      clearAutoNext();
       // 先清除旧乱序，拿到当前分类完整列表再洗牌
       delete state.shuffledOrders[state.filter];
       const list = getFilteredQuestions();
@@ -1230,6 +1231,7 @@
     // 恢复原题号顺序
     function restoreCurrentFilterOrder() {
       if (state.shuffledOrders[state.filter]) {
+        clearAutoNext();
         delete state.shuffledOrders[state.filter];
         state.currentIndex = 0;
         saveState();
@@ -1372,6 +1374,7 @@
         }
 
         btn.onclick = () => {
+          clearAutoNext();
           state.currentIndex = idx;
           renderAll();
           closeMobileDrawer();
@@ -1763,6 +1766,7 @@
         showToast('模拟考进行中，请先退出模拟考');
         return;
       }
+      clearAutoNext();
       const filter = state.filter;
       const label = FILTER_LABELS[filter] || '本板块';
       const sectionQuestions = getSectionQuestions(filter);
@@ -1806,6 +1810,34 @@
      * 交互事件处理
      * =========================================================================
      */
+    // 单选题 / 判断题：选对后短暂展示“回答正确”，再自动跳到下一题
+    const AUTO_NEXT_DELAY_MS = 650;
+    let autoNextTimer = null;
+    function clearAutoNext() {
+      if (autoNextTimer !== null) {
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+      }
+    }
+    function scheduleAutoNext(q) {
+      clearAutoNext();
+      if (state.mode !== 'practice') return;
+      if (q.type !== 'choice' && q.type !== 'judge') return;
+      const filter = state.filter;
+      const idx = state.currentIndex;
+      const uid = q.uid;
+      autoNextTimer = setTimeout(() => {
+        autoNextTimer = null;
+        // 若等待期间已切板块/切模式/手动翻页/重置，则不再跳转
+        if (state.mode !== 'practice' || state.filter !== filter || state.currentIndex !== idx) return;
+        const list = getFilteredQuestions();
+        if (!list[idx] || list[idx].uid !== uid) return;
+        if (idx >= list.length - 1) return;
+        state.currentIndex = idx + 1;
+        renderAll();
+      }, AUTO_NEXT_DELAY_MS);
+    }
+
     function handleSelectOption(q, optKey) {
       if (state.mode === 'study') {
         showToast('当前为背题模式，直接展示标准答案');
@@ -1817,6 +1849,7 @@
           showToast('已交卷，不能修改答案');
           return;
         }
+        clearAutoNext();
         state.examAnswers[q.uid] = optKey;
         renderAll();
         // 模拟考自动跳转下一题
@@ -1836,6 +1869,7 @@
           showToast('本题本轮已作答，点击“下一题”继续');
           return;
         }
+        clearAutoNext();
         state.retryAnswers[q.uid] = optKey;
         state.userAnswers[q.uid] = optKey;
         if (optKey !== q.answer) {
@@ -1850,10 +1884,12 @@
         }
         saveState();
         renderAll();
+        if (optKey === q.answer) scheduleAutoNext(q);
         return;
       }
 
       // 普通刷题模式
+      clearAutoNext();
       state.userAnswers[q.uid] = optKey;
       if (optKey !== q.answer) {
         if (!state.wrongSet.includes(q.uid)) {
@@ -1863,6 +1899,8 @@
 
       saveState();
       renderAll();
+      // 单选题 / 判断题答对：自动跳到下一题；答错停在本题看解析
+      if (optKey === q.answer) scheduleAutoNext(q);
     }
 
     // 启动模拟考试
@@ -1948,6 +1986,7 @@
           const targetMode = btn.dataset.mode;
           if (targetMode === state.mode) return;
 
+          clearAutoNext();
           setModeButtonStyles(targetMode);
 
           resetWrongRetry();
@@ -1997,6 +2036,7 @@
           });
 
           btn.className = 'filter-btn py-1.5 px-2 rounded-lg font-medium bg-morandi-600 text-white shadow-xs transition';
+          clearAutoNext();
           resetWrongRetry();
           state.filter = btn.dataset.filter;
           state.currentIndex = 0;
@@ -2230,6 +2270,7 @@
 
       // 搜索框
       document.getElementById('searchInput').oninput = (e) => {
+        clearAutoNext();
         state.search = e.target.value;
         state.currentIndex = 0;
         renderAll();
@@ -2265,12 +2306,14 @@
 
       // 上一题 / 下一题
       document.getElementById('prevBtn').onclick = () => {
+        clearAutoNext();
         if (state.currentIndex > 0) {
           state.currentIndex--;
           renderAll();
         }
       };
       document.getElementById('nextBtn').onclick = () => {
+        clearAutoNext();
         const list = getFilteredQuestions();
         if (state.currentIndex < list.length - 1) {
           state.currentIndex++;
@@ -2284,6 +2327,7 @@
           '清空刷题记录',
           '确定要清空所有已答记录、错题本和星标收藏吗？此操作不可恢复。',
           () => {
+            clearAutoNext();
             resetWrongRetry();
             state.userAnswers = {};
             state.wrongSet = [];
