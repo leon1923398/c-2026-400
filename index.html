@@ -175,6 +175,11 @@
               ↺ 顺序
             </button>
           </div>
+          <!-- 重新做本板块：只重置当前筛选板块的作答记录 -->
+          <button id="redoSectionBtn" class="w-full flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer disabled:cursor-not-allowed" title="只重置当前板块的作答记录">
+            <span>↺</span>
+            <span id="redoSectionBtnText">重新做本板块</span>
+          </button>
           <div id="shuffleStatusBanner" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 flex items-center justify-between">
             <span id="shuffleStatusText">已乱序当前题库</span>
             <span class="font-mono font-bold">RANDOM</span>
@@ -1709,10 +1714,91 @@
       }
     }
 
+    const FILTER_LABELS = {
+      all: '全部题库', choice: '单项选择题', judge: '判断题', analysis: '程序分析题',
+      coding: '编程题·OJ', special: '高频易错/订正', wrong: '错题本', fav: '星标收藏'
+    };
+
+    function setModeButtonStyles(mode) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = b.dataset.mode === mode
+          ? 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-morandi-700 dark:text-white shadow-sm'
+          : 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-morandi-700';
+      });
+    }
+
+    // 取当前板块的全部题目（不受搜索框影响；错题本/收藏按列表取）
+    function getSectionQuestions(filter) {
+      return ALL_QUESTIONS.filter(q => {
+        if (filter === 'all') return true;
+        if (filter === 'choice') return q.type === 'choice';
+        if (filter === 'judge') return q.type === 'judge';
+        if (filter === 'analysis') return q.type === 'analysis';
+        if (filter === 'coding') return q.type === 'coding';
+        if (filter === 'special') return !!q.isSpecial;
+        if (filter === 'wrong') return state.wrongSet.includes(q.uid);
+        if (filter === 'fav') return state.favSet.includes(q.uid);
+        return false;
+      });
+    }
+
+    function updateRedoButtonUI() {
+      const btn = document.getElementById('redoSectionBtn');
+      if (!btn) return;
+      const label = FILTER_LABELS[state.filter] || '本板块';
+      const txt = document.getElementById('redoSectionBtnText');
+      if (txt) txt.textContent = `重新做本板块 · ${label}`;
+      const inExam = state.mode === 'exam';
+      btn.disabled = inExam;
+      btn.classList.toggle('opacity-50', inExam);
+      btn.classList.toggle('cursor-not-allowed', inExam);
+      btn.title = inExam
+        ? '模拟考进行中，请先退出模拟考'
+        : `只重置「${label}」的作答记录（其他板块不受影响），重置后需重新选择才显示答案`;
+    }
+
+    // 只重置当前板块的作答记录：其他板块的作答、错题本与收藏列表均保留
+    function resetCurrentSection() {
+      if (state.mode === 'exam') {
+        showToast('模拟考进行中，请先退出模拟考');
+        return;
+      }
+      const filter = state.filter;
+      const label = FILTER_LABELS[filter] || '本板块';
+      const sectionQuestions = getSectionQuestions(filter);
+
+      // 背题模式下点“重新做”：自动切回刷题；重置后先不显示答案，选择之后才显示
+      if (state.mode === 'study') {
+        state.mode = 'practice';
+        setModeButtonStyles('practice');
+      }
+
+      resetWrongRetry();
+      let cleared = 0;
+      sectionQuestions.forEach(q => {
+        if (q.type === 'coding') {
+          let changed = false;
+          if (state.codingCodes[q.pid] !== undefined) { delete state.codingCodes[q.pid]; changed = true; }
+          if (state.codingStatus[q.pid] !== undefined) { delete state.codingStatus[q.pid]; changed = true; }
+          if (state.codingLastJudge[q.pid] !== undefined) { delete state.codingLastJudge[q.pid]; changed = true; }
+          if (changed) cleared++;
+        } else if (state.userAnswers[q.uid] !== undefined) {
+          delete state.userAnswers[q.uid];
+          cleared++;
+        }
+      });
+
+      state.currentIndex = 0;
+      saveState();
+      renderAll();
+      showToast(`已重置「${label}」（${cleared} 题），选择答案后才显示结果`);
+    }
+
     function renderAll() {
       updateHeaderStats();
       renderMatrix();
       renderQuestionCard();
+      updateRedoButtonUI();
     }
 
     /**
@@ -1862,10 +1948,7 @@
           const targetMode = btn.dataset.mode;
           if (targetMode === state.mode) return;
 
-          document.querySelectorAll('.mode-btn').forEach(b => {
-            b.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-morandi-700';
-          });
-          btn.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-morandi-700 dark:text-white shadow-sm';
+          setModeButtonStyles(targetMode);
 
           resetWrongRetry();
           state.mode = targetMode;
@@ -1920,6 +2003,9 @@
           renderAll();
         };
       });
+
+      // 重新做本板块（只重置当前筛选板块的作答记录）
+      document.getElementById('redoSectionBtn').onclick = resetCurrentSection;
 
       // 一键乱序与恢复顺序按钮
       document.getElementById('shuffleBtn').onclick = triggerShuffleCurrentFilter;
